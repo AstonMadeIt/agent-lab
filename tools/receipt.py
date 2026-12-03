@@ -69,12 +69,16 @@ def describe(paths: list[str]) -> list[dict]:
     return out
 
 
-def git_sha() -> str | None:
+def git_state() -> tuple[str | None, bool]:
+    """Return HEAD and whether the worktree is dirty. A dirty sha is not proof of the code that ran."""
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+        head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                               check=True).stdout.strip()
-    except Exception:  # noqa: BLE001 - not a git checkout; recorded as null
-        return None
+        status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True,
+                                check=True).stdout.strip()
+        return head, bool(status)
+    except Exception:  # noqa: BLE001 - not a git checkout
+        return None, False
 
 
 def identity() -> str:
@@ -83,13 +87,16 @@ def identity() -> str:
 
 def build(job: str, status: str, inputs: list[str], outputs: list[str], meta: dict) -> dict:
     now = dt.datetime.now(dt.timezone.utc)
+    head, dirty = git_state()
     return {
         "schema": SCHEMA,
         "job": job,
         "status": status,
         "rehearsal": os.environ.get("AGENT_LAB_REHEARSAL", "0") == "1",
         "identity": identity(),
-        "git_sha": git_sha(),
+        "git_sha": None if dirty else head,
+        "git_head": head,
+        "git_dirty": dirty,
         "started_utc": meta.pop("started_utc", None),
         "finished_utc": now.isoformat(),
         "finished_local": now.astimezone(LOCAL_TZ).isoformat() if LOCAL_TZ else None,
