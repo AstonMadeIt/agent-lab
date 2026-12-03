@@ -1,0 +1,12 @@
+{
+  "schema": "agent-lab.crew-receipt/v1",
+  "job": "h1-receipt-audit",
+  "status": "ok",
+  "findings": 9,
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "finished_utc": "2026-12-03T04:31:23+00:00",
+  "meta": {
+    "jobs_checked": 10,
+    "mirror": "/tmp/agent-lab-h1-mirror"
+  }
+}
