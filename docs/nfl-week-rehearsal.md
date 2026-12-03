@@ -27,7 +27,7 @@ Each invocation attaches a new DuckLake catalog. Snapshot 1 is that run's baseli
 
 ## H1
 
-[Skipped](../receipts/rehearsal/h1-skipped.txt) flags `MISSING nfl-week-slice` when neither the mirror nor the crew receipt directory contains the job. [Restored](../receipts/rehearsal/h1-restored.txt) does not flag it once the two receipts are in the mirror. The other nine jobs are missing because this rehearsal did not run them. `nfl-week-slice` has no schedule. Merging its `expected_jobs.json` row into a live H1 will false-alarm every day until a schedule exists or the row is removed.
+[Skipped](../receipts/rehearsal/h1-skipped.txt) flags `MISSING nfl-week-slice` when neither the mirror nor the crew receipt directory contains the job. [Restored](../receipts/rehearsal/h1-restored.txt) does not flag it once the two receipts are in the mirror. The other nine jobs are missing because this rehearsal did not run them. The `expected_jobs.json` row was removed after that demo. Re-add it in Lab 5 with a schedule. Merging it now would plant a daily false alarm.
 
 ## New York governor baseline
 
