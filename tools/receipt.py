@@ -40,7 +40,16 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def row_count(p: Path) -> int | None:
+def row_count(p: Path) -> int | str | None:
+    if p.suffix.lower() == ".parquet":
+        try:
+            import duckdb
+        except ModuleNotFoundError as exc:
+            if exc.name != "duckdb":
+                raise
+            return "unverified: duckdb unavailable"
+        with duckdb.connect() as db:
+            return db.execute("SELECT count(*) FROM read_parquet(?)", [str(p)]).fetchone()[0]
     if p.suffix.lower() not in (".csv", ".tsv", ".jsonl", ".ndjson", ".txt"):
         return None
     with p.open("rb") as f:
@@ -73,7 +82,7 @@ def identity() -> str:
 
 
 def build(job: str, status: str, inputs: list[str], outputs: list[str], meta: dict) -> dict:
-    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    now = dt.datetime.now(dt.timezone.utc)
     return {
         "schema": SCHEMA,
         "job": job,
@@ -97,7 +106,8 @@ def write(receipt: dict, directory: Path) -> Path:
     path = directory / f"{receipt['job']}__{stamp}.json"
     if path.exists():
         raise FileExistsError(f"{path} already exists (receipts are write-once)")
-    path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    with path.open("x") as f:
+        f.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     back = json.loads(path.read_text())  # read-back (R3)
     if back != receipt:
         raise RuntimeError(f"read-back mismatch for {path}")
