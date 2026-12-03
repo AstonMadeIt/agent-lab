@@ -1,0 +1,30 @@
+{
+  "source_id": "nflverse",
+  "name": "nflverse data releases",
+  "domain": "sports",
+  "ledgers": [
+    "gridiron"
+  ],
+  "home_url": "https://github.com/nflverse/nflverse-data",
+  "access": "public GitHub release assets",
+  "cadence": "daily in season",
+  "format": "csv/parquet",
+  "pii": false,
+  "gotchas": [
+    "schema changes between seasons",
+    "injury reports overwrite (R5: snapshot daily)",
+    "playoff schedule fills in round by round"
+  ],
+  "labs": [
+    1,
+    2,
+    4,
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

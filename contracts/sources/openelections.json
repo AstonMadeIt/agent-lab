@@ -1,0 +1,29 @@
+{
+  "source_id": "openelections",
+  "name": "OpenElections",
+  "domain": "politics",
+  "ledgers": [
+    "forecast",
+    "map"
+  ],
+  "home_url": "https://openelections.net/",
+  "access": "public GitHub",
+  "cadence": "historical, event-driven",
+  "format": "csv",
+  "pii": false,
+  "gotchas": [
+    "coverage varies by state and year",
+    "precinct naming varies"
+  ],
+  "labs": [
+    1,
+    2,
+    3
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

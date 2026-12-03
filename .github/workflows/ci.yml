@@ -1,0 +1,22 @@
+name: agent-lab-ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tool tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Secret scan (R18)
+        run: python3 tools/secret_scan.py .
+      - name: Neutrality lint on drafts (R21)
+        run: |
+          if ls publish/drafts/*.md >/dev/null 2>&1; then python3 tools/neutrality_lint.py publish/drafts/*.md; else echo "no drafts"; fi
+      - name: Source cards parse
+        run: python3 -c "import json,glob; [json.load(open(f)) for f in glob.glob('contracts/sources/*.json')]; print('ok')"

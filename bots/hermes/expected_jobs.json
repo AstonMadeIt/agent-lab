@@ -1,0 +1,14 @@
+{
+  "_about": "What H1 expects to see receipts for. Builders add a row when a job goes to rehearsal; deadlines are America/Chicago. Weekday: Monday=0.",
+  "jobs": [
+    {"job": "catalog-backup", "cadence": "daily", "deadline_local": "03:30"},
+    {"job": "ingest-nflverse", "cadence": "daily", "deadline_local": "06:00", "rehearsal_ok": true},
+    {"job": "ingest-fec-bulk", "cadence": "daily", "deadline_local": "06:00", "rehearsal_ok": true},
+    {"job": "snapshot-results", "cadence": "daily", "deadline_local": "06:00", "rehearsal_ok": true},
+    {"job": "snapshot-markets", "cadence": "daily", "deadline_local": "06:00", "rehearsal_ok": true},
+    {"job": "watchdog-heartbeat", "cadence": "daily", "deadline_local": "06:15"},
+    {"job": "h2-morning-brief", "cadence": "daily", "deadline_local": "07:45", "alert_when_paused": false},
+    {"job": "h4-skills-check", "cadence": "weekly", "weekday": 4, "deadline_local": "17:00", "alert_when_paused": false},
+    {"job": "h6-vault-lint", "cadence": "weekly", "weekday": 6, "deadline_local": "19:00", "alert_when_paused": false}
+  ]
+}

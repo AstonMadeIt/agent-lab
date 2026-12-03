@@ -1,0 +1,26 @@
+{
+  "source_id": "forecaster-toplines",
+  "name": "Published forecaster final toplines (Silver Bulletin, Split Ticket/The Argument, DDHQ, FiftyPlusOne, others)",
+  "domain": "politics",
+  "ledgers": [
+    "forecast"
+  ],
+  "home_url": null,
+  "access": "manual record with URL + screenshot hash",
+  "cadence": "per cycle",
+  "format": "manual",
+  "pii": false,
+  "gotchas": [
+    "paywalls: record only the published topline",
+    "redistribution likely forbidden: keep in lake, publish only derived scores"
+  ],
+  "labs": [
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

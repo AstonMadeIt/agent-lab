@@ -1,0 +1,26 @@
+{
+  "source_id": "census-acs",
+  "name": "Census ACS API",
+  "domain": "demographics",
+  "ledgers": [
+    "map"
+  ],
+  "home_url": "https://www.census.gov/data/developers.html",
+  "access": "API key",
+  "cadence": "annual",
+  "format": "json",
+  "pii": false,
+  "gotchas": [
+    "geography joins",
+    "vintage mismatches"
+  ],
+  "labs": [
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

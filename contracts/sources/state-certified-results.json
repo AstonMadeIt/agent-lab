@@ -1,0 +1,30 @@
+{
+  "source_id": "state-certified-results",
+  "name": "State certified canvasses (secretaries of state / election boards)",
+  "domain": "politics",
+  "ledgers": [
+    "forecast",
+    "map"
+  ],
+  "home_url": null,
+  "access": "public web per state",
+  "cadence": "event-driven (certification)",
+  "format": "varies",
+  "pii": false,
+  "gotchas": [
+    "unofficial \u2192 certified is a restatement (R6)",
+    "timing varies by state",
+    "primary source for signal-triage (R27)"
+  ],
+  "labs": [
+    2,
+    3,
+    4
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

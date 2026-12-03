@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+# agent-lab pre-commit (installed by bootstrap.sh: git config core.hooksPath .githooks).
+# Never bypass with --no-verify (R18); opencode.json denies it for agents.
+set -eu
+python3 tools/secret_scan.py --staged
+drafts=$(git diff --cached --name-only --diff-filter=ACM -- 'publish/drafts/*.md' || exit 1)
+if [ -n "$drafts" ]; then
+  # shellcheck disable=SC2086
+  python3 tools/neutrality_lint.py $drafts
+fi

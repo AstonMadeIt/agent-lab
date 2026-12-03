@@ -1,0 +1,25 @@
+{
+  "source_id": "split-ticket-war",
+  "name": "Split Ticket WAR database",
+  "domain": "politics",
+  "ledgers": [
+    "forecast"
+  ],
+  "home_url": "https://split-ticket.org/",
+  "access": "public table",
+  "cadence": "per cycle (refreshed at certification)",
+  "format": "table",
+  "pii": false,
+  "gotchas": [
+    "version by release date"
+  ],
+  "labs": [
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

@@ -1,0 +1,25 @@
+{
+  "source_id": "redistricting-data-hub",
+  "name": "Redistricting Data Hub",
+  "domain": "politics",
+  "ledgers": [
+    "map"
+  ],
+  "home_url": "https://redistrictingdatahub.org/",
+  "access": "free account; terms apply",
+  "cadence": "per map version",
+  "format": "shapefile/csv",
+  "pii": false,
+  "gotchas": [
+    "redistribution terms (R24): keep forbidden until verified"
+  ],
+  "labs": [
+    3
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

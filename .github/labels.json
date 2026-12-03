@@ -1,0 +1,11 @@
+[
+  {"name": "signal", "color": "1d76db", "description": "Lead to confirm from a primary source (R27)"},
+  {"name": "crosswalk", "color": "0e8a16", "description": "Unmatched market or source ID (R22)"},
+  {"name": "content-idea", "color": "c5def5", "description": "Ballot Ledger post idea"},
+  {"name": "maintenance", "color": "fbca04", "description": "Crew job finding"},
+  {"name": "publish", "color": "d93f0b", "description": "Public output: needs Red Team + owner"},
+  {"name": "bot", "color": "5319e7", "description": "Authored by a bot"},
+  {"name": "terms", "color": "bfdadc", "description": "Source terms check (R24)"},
+  {"name": "unconfirmed", "color": "e4e669", "description": "Signal not confirmed by the primary source"},
+  {"name": "file-to-vault", "color": "c2e0c6", "description": "Librarian should file this into the vault"}
+]

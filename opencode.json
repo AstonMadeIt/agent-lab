@@ -1,0 +1,20 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "builder",
+  "instructions": ["docs/retrieval-ladder.md"],
+  "permissions": [
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr create*", "effect": "ask" },
+    { "action": "shell", "resource": "tofu apply*", "effect": "ask" },
+    { "action": "shell", "resource": "tofu destroy*", "effect": "ask" },
+    { "action": "shell", "resource": "rm -rf *", "effect": "ask" },
+    { "action": "shell", "resource": "aws *", "effect": "ask" },
+    { "action": "shell", "resource": "git push --force*", "effect": "deny" },
+    { "action": "shell", "resource": "git push * main*", "effect": "deny" },
+    { "action": "shell", "resource": "git commit*--no-verify*", "effect": "deny" },
+    { "action": "shell", "resource": "gh pr merge*", "effect": "deny" },
+    { "action": "shell", "resource": "*skillctl.py promote*", "effect": "deny" },
+    { "action": "edit", "resource": ".env*", "effect": "deny" },
+    { "action": "edit", "resource": "../agent-lab-skills/skills/*", "effect": "deny" }
+  ]
+}

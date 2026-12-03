@@ -1,0 +1,29 @@
+{
+  "source_id": "kalshi",
+  "name": "Kalshi public market data",
+  "domain": "markets",
+  "ledgers": [
+    "forecast"
+  ],
+  "home_url": "https://kalshi.com",
+  "access": "public API (verify which endpoints need auth)",
+  "cadence": "continuous",
+  "format": "json",
+  "pii": false,
+  "gotchas": [
+    "listings close and disappear (R5)",
+    "tickers do not match race names (R22)",
+    "read-only: never place orders"
+  ],
+  "labs": [
+    1,
+    2,
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

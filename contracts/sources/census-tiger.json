@@ -1,0 +1,26 @@
+{
+  "source_id": "census-tiger",
+  "name": "Census TIGER/Line congressional districts",
+  "domain": "politics",
+  "ledgers": [
+    "map"
+  ],
+  "home_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html",
+  "access": "public download",
+  "cadence": "annual vintages",
+  "format": "shapefile",
+  "pii": false,
+  "gotchas": [
+    "vintages lag mid-decade enactments"
+  ],
+  "labs": [
+    1,
+    3
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

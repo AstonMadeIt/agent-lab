@@ -1,0 +1,28 @@
+{
+  "source_id": "odds-api",
+  "name": "Sportsbook odds API (free tier, optional)",
+  "domain": "sports",
+  "ledgers": [
+    "gridiron"
+  ],
+  "home_url": null,
+  "access": "API key",
+  "cadence": "hourly",
+  "format": "json",
+  "pii": false,
+  "gotchas": [
+    "monthly quota exhaustion",
+    "read-only: never place bets"
+  ],
+  "labs": [
+    2,
+    5,
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

@@ -1,0 +1,27 @@
+{
+  "source_id": "openfec-api",
+  "name": "OpenFEC API",
+  "domain": "politics",
+  "ledgers": [
+    "money"
+  ],
+  "home_url": "https://api.open.fec.gov/developers/",
+  "access": "api.data.gov key",
+  "cadence": "daily",
+  "format": "json",
+  "pii": true,
+  "pii_handling": "same as fec-bulk",
+  "gotchas": [
+    "rate limits",
+    "pagination"
+  ],
+  "labs": [
+    2,
+    4
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check"
+}

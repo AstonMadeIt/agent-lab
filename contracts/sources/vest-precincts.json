@@ -1,0 +1,26 @@
+{
+  "source_id": "vest-precincts",
+  "name": "Voting and Election Science Team precinct shapefiles (Harvard Dataverse)",
+  "domain": "politics",
+  "ledgers": [
+    "map"
+  ],
+  "home_url": "https://dataverse.harvard.edu/dataverse/electionscience",
+  "access": "public Dataverse",
+  "cadence": "per cycle",
+  "format": "shapefile",
+  "pii": false,
+  "gotchas": [
+    "precinct splits/merges between cycles (R23)",
+    "validate geometry and CRS"
+  ],
+  "labs": [
+    3
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

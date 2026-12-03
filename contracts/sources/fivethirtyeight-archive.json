@@ -1,0 +1,26 @@
+{
+  "source_id": "fivethirtyeight-archive",
+  "name": "FiveThirtyEight historical data (GitHub)",
+  "domain": "politics",
+  "ledgers": [
+    "forecast"
+  ],
+  "home_url": "https://github.com/fivethirtyeight/data",
+  "access": "public GitHub",
+  "cadence": "frozen archive",
+  "format": "csv",
+  "pii": false,
+  "gotchas": [
+    "no longer maintained after the 2025 shutdown",
+    "attribution required"
+  ],
+  "labs": [
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

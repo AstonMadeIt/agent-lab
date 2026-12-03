@@ -1,0 +1,29 @@
+{
+  "source_id": "polymarket",
+  "name": "Polymarket public market data",
+  "domain": "markets",
+  "ledgers": [
+    "forecast"
+  ],
+  "home_url": "https://polymarket.com",
+  "access": "public API",
+  "cadence": "continuous",
+  "format": "json",
+  "pii": false,
+  "gotchas": [
+    "listings close and disappear (R5)",
+    "slugs do not match race names (R22)",
+    "read-only"
+  ],
+  "labs": [
+    1,
+    2,
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

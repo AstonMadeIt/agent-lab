@@ -1,0 +1,28 @@
+{
+  "source_id": "fec-bulk",
+  "name": "FEC bulk data",
+  "domain": "politics",
+  "ledgers": [
+    "money"
+  ],
+  "home_url": "https://www.fec.gov/data/browse-data/",
+  "access": "public bulk download",
+  "cadence": "daily",
+  "format": "multi-GB csv",
+  "pii": true,
+  "pii_handling": "hash contributor names, drop street addresses, keep employer/occupation only for industry coding; never publish or use for solicitation",
+  "gotchas": [
+    "amended filings (R6)",
+    "large files: stream, do not load whole"
+  ],
+  "labs": [
+    1,
+    2,
+    4
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check"
+}

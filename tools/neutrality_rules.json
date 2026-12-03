@@ -1,0 +1,92 @@
+{
+  "_about": "Rules for tools/neutrality_lint.py (R21). Edit by PR; the Red Team reviews changes to this file too.",
+  "banned_words": [
+    "crushed",
+    "crush",
+    "destroyed",
+    "obliterated",
+    "annihilated",
+    "annihilation",
+    "trounced",
+    "shellacked",
+    "humiliating",
+    "humiliated",
+    "disaster",
+    "disastrous",
+    "catastrophe",
+    "catastrophic",
+    "rigged",
+    "stolen",
+    "stunning",
+    "shocking",
+    "embarrassing",
+    "pathetic",
+    "collapse",
+    "collapsed",
+    "bloodbath",
+    "massacre",
+    "tsunami",
+    "bluenami",
+    "red wave",
+    "blue wave",
+    "radical",
+    "extremist",
+    "far-left",
+    "far-right",
+    "MAGA",
+    "woke",
+    "libtard",
+    "demonrat",
+    "rethuglican"
+  ],
+  "_banned_note": "Wave words and names like 'MAGA Inc.' are allowed only inside a direct, attributed quote or an official committee name; mark that line with <!-- quote-ok -->.",
+  "exhortations": [
+    "vote for",
+    "vote against",
+    "should win",
+    "deserves to win",
+    "deserve to win",
+    "must be defeated",
+    "get out and vote"
+  ],
+  "party_terms": [
+    "democrat",
+    "democrats",
+    "democratic",
+    "republican",
+    "republicans",
+    "gop",
+    "\\bd\\b",
+    "\\br\\b"
+  ],
+  "margin_terms": [
+    "margin",
+    "spread",
+    "leads by",
+    "led by",
+    "lead of",
+    "ahead by"
+  ],
+  "sign_convention_patterns": [
+    "D\\s*[\u2212\u2013-]\\s*R",
+    "Democratic minus Republican"
+  ],
+  "error_terms": [
+    "polling error",
+    "poll error",
+    "polling miss",
+    "missed",
+    "overstated",
+    "understated",
+    "overestimated",
+    "underestimated",
+    "signed error",
+    "bias"
+  ],
+  "both_directions_markers": [
+    "both directions",
+    "in either direction",
+    "<!-- both-directions",
+    "error history"
+  ]
+}

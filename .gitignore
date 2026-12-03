@@ -1,0 +1,13 @@
+# skills are linked from ../agent-lab-skills (R28): never commit the symlink
+.agents/skills
+.env
+.env.*
+!.env.example
+receipts/local/
+__pycache__/
+*.pyc
+.DS_Store
+*.duckdb
+*.duckdb.wal
+data/
+.venv/

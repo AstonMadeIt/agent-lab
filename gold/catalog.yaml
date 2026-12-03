@@ -1,0 +1,76 @@
+# Gold metric catalog — one definition, one SQL, one owner, one grain per metric (R7).
+# Lab 6 adds `sql:` paths and owners' sign-off. Sign convention for every political margin: D − R (R21).
+version: 0.1.0
+sign_convention: "margin = Democratic share minus Republican share (D − R), in percentage points"
+metrics:
+  - id: forecast.brier
+    ledger: [forecast, gridiron]
+    grain: forecaster × race_set × horizon
+    definition: mean squared error of the forecast probability against the binary outcome
+    owner: owner
+    sql: gold/sql/forecast_brier.sql   # Lab 6
+  - id: forecast.log_loss
+    ledger: [forecast, gridiron]
+    grain: forecaster × race_set × horizon
+    definition: mean log loss; probabilities clipped to [1e-6, 1 - 1e-6]
+    owner: owner
+  - id: forecast.calibration_bin
+    ledger: [forecast, gridiron]
+    grain: forecaster × probability decile
+    definition: observed frequency of the forecast outcome within each probability decile, with n
+    owner: owner
+  - id: forecast.directional_accuracy
+    ledger: [forecast]
+    grain: forecaster × race_set × horizon
+    definition: share of races where the side with probability > 0.5 won (ties excluded and counted)
+    owner: owner
+  - id: poll.signed_error
+    ledger: [forecast]
+    grain: race × average source × cycle
+    definition: final polling-average margin minus certified margin (both D − R); reported for every cycle in the lake
+    owner: owner
+  - id: poll.house_effect
+    ledger: [forecast]
+    grain: pollster × cycle
+    definition: pollster's mean deviation from the field average on the same races and window
+    owner: owner
+  - id: map.seats_votes_bias
+    ledger: [map]
+    grain: state × map_version × cycle
+    definition: seat share minus 0.5 at a uniform-swing counterfactual 50/50 vote
+    owner: owner
+  - id: map.efficiency_gap
+    ledger: [map]
+    grain: state × map_version × cycle
+    definition: (wasted D votes − wasted R votes) ÷ total two-party votes
+    owner: owner
+  - id: map.mean_median
+    ledger: [map]
+    grain: state × map_version × cycle
+    definition: mean minus median district D vote share
+    owner: owner
+  - id: map.counterfactual_seats
+    ledger: [map]
+    grain: state × results_cycle × map_version
+    definition: seats each party would win with the same precinct votes re-aggregated onto a map version (interpolation flagged)
+    owner: owner
+  - id: money.spend_by_industry_race
+    ledger: [money]
+    grain: industry × race × cycle
+    definition: net spend (as-reported minus amendments) attributed to an industry, by race
+    owner: owner
+  - id: money.outside_share
+    ledger: [money]
+    grain: race × cycle
+    definition: outside spending ÷ (outside + candidate committee spending), net
+    owner: owner
+  - id: money.amendment_delta
+    ledger: [money]
+    grain: committee × filing period
+    definition: as-reported minus net, itemized by amendment
+    owner: owner
+  - id: nfl.brier_vs_close
+    ledger: [gridiron]
+    grain: model × game set
+    definition: model Brier minus closing-line implied Brier on the same games (negative = model better)
+    owner: owner

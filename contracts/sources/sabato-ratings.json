@@ -1,0 +1,27 @@
+{
+  "source_id": "sabato-ratings",
+  "name": "Sabato's Crystal Ball rating changes",
+  "domain": "politics",
+  "ledgers": [
+    "forecast"
+  ],
+  "home_url": "https://centerforpolitics.org/crystalball/",
+  "access": "public web; record changes semi-manually with source URL",
+  "cadence": "event-driven",
+  "format": "manual",
+  "pii": false,
+  "gotchas": [
+    "never scrape paywalled rating shops (Cook, Inside Elections)",
+    "record published_at vs observed_at"
+  ],
+  "labs": [
+    2,
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

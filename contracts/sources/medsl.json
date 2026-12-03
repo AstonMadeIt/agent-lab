@@ -1,0 +1,29 @@
+{
+  "source_id": "medsl",
+  "name": "MIT Election Data + Science Lab",
+  "domain": "politics",
+  "ledgers": [
+    "forecast",
+    "map"
+  ],
+  "home_url": "https://electionlab.mit.edu/data",
+  "access": "public Dataverse",
+  "cadence": "historical",
+  "format": "csv",
+  "pii": false,
+  "gotchas": [
+    "candidate name normalization",
+    "special elections in separate files"
+  ],
+  "labs": [
+    1,
+    2,
+    3
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}

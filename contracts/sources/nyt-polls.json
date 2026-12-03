@@ -1,0 +1,29 @@
+{
+  "source_id": "nyt-polls",
+  "name": "New York Times public polling data",
+  "domain": "politics",
+  "ledgers": [
+    "forecast"
+  ],
+  "home_url": null,
+  "access": "public download (find the current data page)",
+  "cadence": "daily",
+  "format": "csv",
+  "pii": false,
+  "gotchas": [
+    "attribution required (R24)",
+    "fieldwork vs release vs observed dates (R10)",
+    "LV/RV/A populations"
+  ],
+  "labs": [
+    1,
+    2,
+    7
+  ],
+  "terms_url": null,
+  "terms_verified_at": null,
+  "license": "verify",
+  "redistribution": "unknown",
+  "attribution_text": "TODO after terms check",
+  "pii_handling": null
+}
