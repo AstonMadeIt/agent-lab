@@ -1,0 +1,47 @@
+{
+  "finished_local": "2026-12-02T22:32:13.612315-06:00",
+  "finished_utc": "2026-12-03T04:32:13.612315+00:00",
+  "git_dirty": false,
+  "git_head": "0b9acab729786eacc984b3818725447a88c336a2",
+  "git_sha": "0b9acab729786eacc984b3818725447a88c336a2",
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "inputs": [
+    {
+      "bytes": 32153,
+      "exists": true,
+      "path": "data/rehearsal/ny/nyenr-home.html",
+      "rows": null,
+      "sha256": "e8d59c80d60e8f871866cf0322bba674e97a60d63154f97b047a572e32e51c2d"
+    },
+    {
+      "bytes": 71334,
+      "exists": true,
+      "path": "data/rehearsal/ny/forecast.html",
+      "rows": null,
+      "sha256": "a70efc2dbdf40490ea6e4aa4128e5ef58b54adde958a9ccc8e08f23d8f06fd8e"
+    }
+  ],
+  "job": "ny-governor-baseline",
+  "local_tz": "America/Chicago",
+  "meta": {},
+  "outputs": [
+    {
+      "bytes": 1164,
+      "exists": true,
+      "path": "data/rehearsal/ny/unofficial-captured.json",
+      "rows": null,
+      "sha256": "5f580cc6f91067e7192358b0f885109bf4ccc23a84c6da4b9c70dae6a752ee83"
+    },
+    {
+      "bytes": 703,
+      "exists": true,
+      "path": "data/rehearsal/ny/forecast-captured.json",
+      "rows": null,
+      "sha256": "6197e40ef0023e9fbf8dd68af9f7698ecbc5450c8b7f92b39cd5e421dd44af2d"
+    }
+  ],
+  "rehearsal": true,
+  "schema": "agent-lab.receipt/v1",
+  "started_utc": null,
+  "status": "ok"
+}

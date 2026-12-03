@@ -1,0 +1,59 @@
+{
+  "finished_local": "2026-12-02T22:31:06.051151-06:00",
+  "finished_utc": "2026-12-03T04:31:06.051151+00:00",
+  "git_dirty": false,
+  "git_head": "152a01fd6eb7707f05ed3f7361bbbc1f4b97dcf8",
+  "git_sha": "152a01fd6eb7707f05ed3f7361bbbc1f4b97dcf8",
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "inputs": [
+    {
+      "bytes": 2193754,
+      "exists": true,
+      "path": "data/rehearsal/raw/games.csv",
+      "rows": 7548,
+      "sha256": "546a16014fd12ef69bc0bcf8dc07e266741a42646b6c3fc1ae243e7e0009b0c1"
+    },
+    {
+      "bytes": 81,
+      "exists": true,
+      "path": "tests/fixtures/score-correction.json",
+      "rows": null,
+      "sha256": "a5208420098831dc131fbc15150146c7c3585556a3aca9ea94620fdfebe99a07"
+    }
+  ],
+  "job": "nfl-week-slice",
+  "local_tz": "America/Chicago",
+  "meta": {
+    "duckdb": "2.0.1",
+    "ducklake_catalog": "1.1",
+    "ducklake_extension": "08089b16dc",
+    "source_url": "https://raw.githubusercontent.com/nflverse/nfldata/93649e1ed75abfe9b8459693a43880ad486c0a3a/data/games.csv"
+  },
+  "outputs": [
+    {
+      "bytes": 2088,
+      "exists": true,
+      "path": "data/rehearsal/run-hxnrrkb8/as_reported.parquet",
+      "rows": 16,
+      "sha256": "2e14cd3f1389a9bde0822f1efd764938ffcf0bd0bbe5633858924c7841afd2bc"
+    },
+    {
+      "bytes": 2087,
+      "exists": true,
+      "path": "data/rehearsal/run-hxnrrkb8/net.parquet",
+      "rows": 16,
+      "sha256": "d73f8b43764b2e2bec70b61942b2f78894a82aabd2406b9576f01768ce3a94cf"
+    },
+    {
+      "bytes": 1095,
+      "exists": true,
+      "path": "data/rehearsal/run-hxnrrkb8/restatement.json",
+      "rows": null,
+      "sha256": "744d4ac5e82fe6ba90bb8358b92bd21dc76e9da351c421f0b6589703ab1c62c2"
+    }
+  ],
+  "rehearsal": true,
+  "schema": "agent-lab.receipt/v1",
+  "started_utc": "2026-12-03T04:31:05.890297+00:00",
+  "status": "ok"
+}

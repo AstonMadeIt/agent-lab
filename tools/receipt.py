@@ -40,7 +40,16 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def row_count(p: Path) -> int | None:
+def row_count(p: Path) -> int | str | None:
+    if p.suffix.lower() == ".parquet":
+        try:
+            import duckdb
+        except ModuleNotFoundError as exc:
+            if exc.name != "duckdb":
+                raise
+            return "unverified: duckdb unavailable"
+        with duckdb.connect() as db:
+            return db.execute("SELECT count(*) FROM read_parquet(?)", [str(p)]).fetchone()[0]
     if p.suffix.lower() not in (".csv", ".tsv", ".jsonl", ".ndjson", ".txt"):
         return None
     with p.open("rb") as f:
@@ -60,12 +69,16 @@ def describe(paths: list[str]) -> list[dict]:
     return out
 
 
-def git_sha() -> str | None:
+def git_state() -> tuple[str | None, bool]:
+    """Return HEAD and whether the worktree is dirty. A dirty sha is not proof of the code that ran."""
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
+        head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
                               check=True).stdout.strip()
-    except Exception:  # noqa: BLE001 - not a git checkout; recorded as null
-        return None
+        status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True,
+                                check=True).stdout.strip()
+        return head, bool(status)
+    except Exception:  # noqa: BLE001 - not a git checkout
+        return None, False
 
 
 def identity() -> str:
@@ -73,14 +86,17 @@ def identity() -> str:
 
 
 def build(job: str, status: str, inputs: list[str], outputs: list[str], meta: dict) -> dict:
-    now = dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
+    now = dt.datetime.now(dt.timezone.utc)
+    head, dirty = git_state()
     return {
         "schema": SCHEMA,
         "job": job,
         "status": status,
         "rehearsal": os.environ.get("AGENT_LAB_REHEARSAL", "0") == "1",
         "identity": identity(),
-        "git_sha": git_sha(),
+        "git_sha": None if dirty else head,
+        "git_head": head,
+        "git_dirty": dirty,
         "started_utc": meta.pop("started_utc", None),
         "finished_utc": now.isoformat(),
         "finished_local": now.astimezone(LOCAL_TZ).isoformat() if LOCAL_TZ else None,
@@ -97,7 +113,8 @@ def write(receipt: dict, directory: Path) -> Path:
     path = directory / f"{receipt['job']}__{stamp}.json"
     if path.exists():
         raise FileExistsError(f"{path} already exists (receipts are write-once)")
-    path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+    with path.open("x") as f:
+        f.write(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
     back = json.loads(path.read_text())  # read-back (R3)
     if back != receipt:
         raise RuntimeError(f"read-back mismatch for {path}")
