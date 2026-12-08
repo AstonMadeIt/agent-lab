@@ -1,0 +1,45 @@
+# Merge main into bot/grok/trading so the paper lane stays aligned.
+# As of 2026-12-08 this repo's Actions workflow permission is read-only, so the
+# push fails closed until the owner sets workflow permissions to read and write.
+# The job does not guess through a conflict.
+name: trading-align
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "15 11 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: trading-align
+  cancel-in-progress: false
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Merge main into bot/grok/trading
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch=bot/grok/trading
+          git fetch origin main "$branch"
+          if ! git rev-parse --verify "refs/remotes/origin/$branch" >/dev/null 2>&1; then
+            echo "refusing: origin/$branch does not exist"
+            exit 1
+          fi
+          git switch -C "$branch" "origin/$branch"
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "aligned: $branch already contains main"
+            exit 0
+          fi
+          if ! git merge origin/main -m "align: merge main into bot/grok/trading"; then
+            echo "refusing: merge conflict, not guessing"
+            git merge --abort
+            exit 1
+          fi
+          git push origin "HEAD:$branch"

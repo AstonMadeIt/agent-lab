@@ -18,7 +18,7 @@ case "${1:-status}" in
     else
       echo "hermes not on PATH here: the flag still stops every crew script; pause jobs on the crew host too"
     fi
-    echo "Grok Bot: open the app → Scout and Red Team → pause each routine (or hide the teammate). Then rerun: just crew-status"
+    echo "Grok Bot: open the app → Scout, Red Team, and Paper → pause each routine (or hide the teammate). Then rerun: just crew-status"
     ;;
   on)
     rm -f "$FLAG" && echo "[WRITE] $FLAG removed"

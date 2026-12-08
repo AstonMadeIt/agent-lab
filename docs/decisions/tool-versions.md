@@ -2,7 +2,7 @@
 type: decision
 status: open
 owner: owner
-updated: 2026-12-02
+updated: 2026-12-08
 ---
 
 # Tool versions tested
@@ -14,7 +14,7 @@ Fast-moving tools change behavior between releases. Record what you tested befor
 | OpenCode | | | agents, commands, permissions, .agents/skills discovery | |
 | T3 Code (nightly) | | | OpenCode + Grok Build providers, MCP threads, mobile over Tailscale | |
 | Grok Build | | | login, T3 Code provider | |
-| Grok Bot | | | teammates, routines, approvals, GitHub token scope | |
+| Grok Bot | app, unversioned here | 2026-12-08 | Paper bot runs on the Grok computer. Git lane is a daily scorecard log on `bot/grok/trading`. | Nightly playbook loop is off |
 | Hermes Agent | | | profiles, SOUL, skills path, cron flags, script-only jobs, Telegram | |
 | xAI API model | | | /v1/responses with x_search + web_search | |
 | DuckDB (+ spatial) | | | | |
