@@ -13,6 +13,8 @@ jobs:
           python-version: "3.12"
       - name: Tool tests
         run: python3 -m unittest discover -s tests -v
+      - name: Trading lane files
+        run: python3 tools/trading_lane.py check
       - name: Secret scan (R18)
         run: python3 tools/secret_scan.py .
       - name: Neutrality lint on drafts (R21)

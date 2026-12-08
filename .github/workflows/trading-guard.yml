@@ -1,0 +1,41 @@
+name: trading-guard
+on:
+  push:
+    branches: [bot/grok/trading]
+  pull_request:
+    paths:
+      - "bots/trading/**"
+      - "tools/trading_lane.py"
+      - "tests/test_trading_lane.py"
+      - ".github/workflows/trading-guard.yml"
+permissions:
+  contents: read
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Secret scan on the lane
+        run: python3 tools/secret_scan.py bots/trading tools/trading_lane.py
+      - name: Paper playbook and receipts
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          args=(check)
+          if [ "${GITHUB_REF:-}" = "refs/heads/bot/grok/trading" ]; then
+            args+=(--require-playbook)
+          fi
+          if [ -n "${BEFORE:-}" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then
+            if git rev-parse --verify --quiet HEAD^2 >/dev/null; then
+              echo "merge commit: playbook validated, diff gate skipped"
+            else
+              args+=(--against "$BEFORE")
+            fi
+          fi
+          python3 tools/trading_lane.py "${args[@]}"
