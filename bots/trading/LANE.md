@@ -24,20 +24,42 @@ Nothing else. Not this file, not workflows, not `tools/trading_lane.py`, not pip
 
 A kept change needs a new receipt in the same commit: `held_back.n >= 1`, `improved: true`, `drawdown_worse: false`, `orders_placed: 0`, and `playbook_sha256` equal to the playbook bytes. No held-back sample, no kept change.
 
-## Ruleset (owner applies; not applied yet)
+## What GitHub can actually lock
 
-`docs/github/trading-ruleset.json` blocks deletion and force-push on `bot/grok/trading`, and blocks pushes that touch any path outside the three above. Repository admins and GitHub Actions (app id 15368) bypass it, so the owner can repair the lane and Actions can merge `main`. Apply it before creating the Paper token:
+This repository is public. GitHub's file-path push rule is for private and internal repositories. It is not the control here. `docs/github/trading-ruleset-private.json` is that rule, and it stays unapplied until the repository is private.
+
+While the repository is public, branch rulesets can block force-push and deletion on the lane (`docs/github/trading-ruleset.json`) and can limit who may push every other branch (`docs/github/trading-branch-writers.json`). They cannot stop a push that edits `LANE.md` on the lane itself.
+
+`trading-guard.yml` runs from the commit that was just pushed. A lane writer can change it, a merge commit skips its path diff, and a red run leaves the commit public. `trading-audit.yml` runs from `main` and uses `main`'s checker against the lane tip. That is a detector. It does not unpublish a commit.
+
+## Token
+
+Held. Do not create a Paper token while this repository is public. Scout's token stays contents-read. A contents-write token, even after the public branch rulesets, can still push any path on `bot/grok/trading`.
+
+Create a token only after all of these are true: the repository is private, `trading-ruleset-private.json` is applied, and a non-admin push that edits `bots/trading/LANE.md` on the lane is rejected. Store that token in the Paper teammate's Grok Bot login store, never in git. The owner's own pushes to `main` stay rejected by the existing protection (`GH006` on the lab note).
+
+## Rulesets (owner applies; none of these are applied)
+
+Public lane, safe to apply. Blocks force-push and deletion. Does not restrict paths.
 
 ```bash
 gh api --method POST repos/AstonMadeIt/agent-lab/rulesets \
   --input docs/github/trading-ruleset.json
 ```
 
-Then confirm with a token that is not an admin: a commit that edits `bots/trading/LANE.md` on this branch is rejected, and a push to `main` is still rejected. This spec is not active until that POST succeeds.
+Public writers rule. Blocks non-admins from pushing any branch except the lane. Apply it, then push a scratch commit to a `lab-*` branch with the owner account. If that push is rejected, delete the ruleset. Repository role id 5 is admin. This still does not unlock a Paper token.
 
-## Token
+```bash
+gh api --method POST repos/AstonMadeIt/agent-lab/rulesets \
+  --input docs/github/trading-branch-writers.json
+```
 
-Scout's token stays contents-read. Paper gets a second fine-grained token: `agent-lab` only, Contents read and write, Metadata read, no Administration. Create it after the ruleset. Without the ruleset that token can push any unprotected branch, including `lab-*`. Store it in the Paper teammate's Grok Bot login store, never in git.
+Private path rule. Apply only after the repository is private.
+
+```bash
+gh api --method POST repos/AstonMadeIt/agent-lab/rulesets \
+  --input docs/github/trading-ruleset-private.json
+```
 
 ## Off switch
 

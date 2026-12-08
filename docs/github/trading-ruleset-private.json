@@ -1,0 +1,36 @@
+{
+  "name": "trading-lane-paths",
+  "target": "push",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/bot/grok/trading"],
+      "exclude": []
+    }
+  },
+  "bypass_actors": [
+    {
+      "actor_id": 5,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "always"
+    },
+    {
+      "actor_id": 15368,
+      "actor_type": "Integration",
+      "bypass_mode": "always"
+    }
+  ],
+  "rules": [
+    {
+      "type": "file_path_restriction",
+      "parameters": {
+        "restricted_file_paths": ["/**"],
+        "ignored_file_paths": [
+          "/bots/trading/playbook.json",
+          "/bots/trading/experiments/**",
+          "/bots/trading/receipts/**"
+        ]
+      }
+    }
+  ]
+}

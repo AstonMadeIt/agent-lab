@@ -13,26 +13,10 @@
       "actor_id": 5,
       "actor_type": "RepositoryRole",
       "bypass_mode": "always"
-    },
-    {
-      "actor_id": 15368,
-      "actor_type": "Integration",
-      "bypass_mode": "always"
     }
   ],
   "rules": [
     {"type": "deletion"},
-    {"type": "non_fast_forward"},
-    {
-      "type": "file_path_restriction",
-      "parameters": {
-        "restricted_file_paths": ["/**"],
-        "ignored_file_paths": [
-          "/bots/trading/playbook.json",
-          "/bots/trading/experiments/**",
-          "/bots/trading/receipts/**"
-        ]
-      }
-    }
+    {"type": "non_fast_forward"}
   ]
 }

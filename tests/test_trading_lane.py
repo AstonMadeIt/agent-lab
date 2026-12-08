@@ -122,26 +122,117 @@ class ReceiptTest(unittest.TestCase):
 
 
 class RulesetSpecTest(unittest.TestCase):
-    def test_lane_stays_pushable_and_not_a_second_main(self):
+    def test_public_ruleset_does_not_pretend_to_lock_paths(self):
         spec = json.loads((REPO / "docs/github/trading-ruleset.json").read_text())
+        self.assertEqual(spec["target"], "branch")
         self.assertEqual(spec["conditions"]["ref_name"]["include"], [trading_lane.LANE_REF])
-        self.assertEqual(spec["enforcement"], "active")
         kinds = [rule["type"] for rule in spec["rules"]]
-        self.assertIn("non_fast_forward", kinds)
-        self.assertIn("deletion", kinds)
-        self.assertIn("file_path_restriction", kinds)
+        self.assertEqual(kinds, ["deletion", "non_fast_forward"])
+        self.assertNotIn("file_path_restriction", kinds)
         self.assertNotIn("pull_request", kinds)
         self.assertNotIn("required_linear_history", kinds)
+
+    def test_private_path_rule_is_a_push_ruleset(self):
+        spec = json.loads((REPO / "docs/github/trading-ruleset-private.json").read_text())
+        self.assertEqual(spec["target"], "push")
+        self.assertEqual(spec["conditions"]["ref_name"]["include"], [trading_lane.LANE_REF])
+        kinds = [rule["type"] for rule in spec["rules"]]
+        self.assertEqual(kinds, ["file_path_restriction"])
         actors = {(item["actor_type"], item["actor_id"]) for item in spec["bypass_actors"]}
         self.assertIn(("RepositoryRole", 5), actors)
         self.assertIn(("Integration", 15368), actors)
 
+    def test_writers_rule_leaves_the_lane_out(self):
+        spec = json.loads((REPO / "docs/github/trading-branch-writers.json").read_text())
+        self.assertEqual(spec["target"], "branch")
+        self.assertEqual(spec["conditions"]["ref_name"]["exclude"], [trading_lane.LANE_REF])
+        kinds = [rule["type"] for rule in spec["rules"]]
+        self.assertEqual(kinds, ["update"])
+        self.assertNotIn("file_path_restriction", kinds)
+
     def test_workflows_name_the_lane(self):
         align = (REPO / ".github/workflows/trading-align.yml").read_text()
         guard = (REPO / ".github/workflows/trading-guard.yml").read_text()
+        audit = (REPO / ".github/workflows/trading-audit.yml").read_text()
         self.assertIn(trading_lane.LANE_BRANCH, align)
         self.assertIn(trading_lane.LANE_BRANCH, guard)
         self.assertNotIn("pull_request", align)
+        self.assertIn("Not a boundary", guard)
+        self.assertIn("ref: main", audit)
+        self.assertIn("trading_lane.py audit --base origin/main --tip origin/bot/grok/trading", audit)
+
+
+class NullAndSecretTest(unittest.TestCase):
+    def test_null_json_is_not_a_playbook_or_a_receipt(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            trading = root / "bots" / "trading"
+            (trading / "receipts").mkdir(parents=True)
+            (trading / "playbook.json").write_text("null\n")
+            (trading / "receipts" / "2026-12-08.json").write_text("null\n")
+            errors = trading_lane.check_repo(root, require_playbook=True)
+        self.assertTrue(any("playbook must be a JSON object" in item for item in errors), errors)
+        self.assertTrue(any("receipt must be a JSON object" in item for item in errors), errors)
+
+    def test_null_receipt_does_not_excuse_a_playbook_edit(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            commit = ["git", "-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q"]
+            trading = root / "bots" / "trading"
+            (trading / "receipts").mkdir(parents=True)
+            (trading / "experiments").mkdir()
+            playbook = trading / "playbook.json"
+            playbook.write_text(json.dumps(_playbook()) + "\n")
+            (trading / "receipts" / "seed.json").write_text(json.dumps(_receipt()) + "\n")
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run([*commit, "-m", "seed"], cwd=root, check=True)
+            playbook.write_text(json.dumps(_playbook(rules=[
+                {"id": "r1", "market": "KXEXAMPLE-26", "action": "hold", "note": "watch"}
+            ])) + "\n")
+            (trading / "receipts" / "2026-12-09.json").write_text("null\n")
+            subprocess.run(["git", "add", "bots/trading"], cwd=root, check=True)
+            subprocess.run([*commit, "-m", "edit"], cwd=root, check=True)
+            errors = trading_lane.check_repo(root, require_playbook=True, against="HEAD~1")
+        self.assertTrue(any("receipt must be a JSON object" in item for item in errors), errors)
+        self.assertFalse(any(item == "trading lane ok" for item in errors))
+
+    def test_experiment_note_is_scanned_before_push(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            notes = root / "bots" / "trading" / "experiments"
+            notes.mkdir(parents=True)
+            (notes / "2026-12-08.md").write_text("leaked " + "ghp_" + ("b" * 36) + "\n")
+            errors = trading_lane.check_repo(root)
+        self.assertTrue(any("possible" in item for item in errors), errors)
+
+    def test_tree_diff_rejects_a_lane_edit_outside_the_allowlist(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            commit = ["git", "-c", "user.email=t@example.com", "-c", "user.name=t", "commit", "-q"]
+            (root / "README.md").write_text("base\n")
+            subprocess.run(["git", "add", "README.md"], cwd=root, check=True)
+            subprocess.run([*commit, "-m", "base"], cwd=root, check=True)
+            base = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            trading = root / "bots" / "trading"
+            trading.mkdir(parents=True)
+            (trading / "playbook.json").write_text(json.dumps(_playbook()) + "\n")
+            (trading / "LANE.md").write_text("edited on the lane\n")
+            subprocess.run(["git", "add", "bots/trading"], cwd=root, check=True)
+            subprocess.run([*commit, "-m", "lane"], cwd=root, check=True)
+            tip = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            errors = trading_lane.tree_violations(root, base, tip)
+        self.assertTrue(any("LANE.md" in item for item in errors), errors)
+        self.assertFalse(any("playbook.json" in item for item in errors), errors)
 
 
 class DiffGateTest(unittest.TestCase):

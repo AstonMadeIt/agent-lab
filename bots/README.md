@@ -15,7 +15,7 @@
 
 **Off switch (R29):** `just bots-off` → creates `~/.agent-lab/bots.paused`, pauses all Hermes cron jobs, prints the steps to pause Grok Bot routines (Scout, Red Team, and Paper). `just bots-on` reverses it. `just crew-status` reads the last crew receipts.
 
-**Trading lane:** `bot/grok/trading` is the only branch the Paper teammate may push. Law, guard, and the ruleset spec are in `bots/trading/LANE.md`. The Paper token does not exist until the owner applies that ruleset. Scout's token stays contents-read.
+**Trading lane:** `bot/grok/trading` is the branch a future Paper teammate would push. The law is `bots/trading/LANE.md`. The Paper token is held while this repository is public. Scout's token stays contents-read.
 
 **Graduation (Lab 14):** sandbox → shadow → PR mode, one job at a time, each after 5 consecutive clean scheduled runs with receipts. Record each step in an ADR in the vault.
 

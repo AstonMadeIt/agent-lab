@@ -1,3 +1,8 @@
+# Not a boundary. This file is taken from the commit just pushed, so a lane
+# writer can change it. A merge commit skips the path diff below. A red run
+# leaves that commit on the public branch. The detector that uses main's code
+# is trading-audit.yml. Do not create a contents-write token while this
+# repository is public.
 name: trading-guard
 on:
   push:
