@@ -1,0 +1,14 @@
+{
+  "job": "paper-nightly",
+  "status": "ok",
+  "date": "2026-12-08",
+  "orders_placed": 0,
+  "change_kept": false,
+  "held_back": {
+    "n": 0,
+    "improved": false,
+    "drawdown_worse": false
+  },
+  "playbook_sha256": "",
+  "note": "Schema seed. No strategy and no paper fills."
+}
