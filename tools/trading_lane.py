@@ -68,6 +68,13 @@ def path_allowed(path: str) -> bool:
     rel = "/".join(parts)
     if rel == PLAYBOOK_REL:
         return True
+    if rel.startswith("bots/trading/log/"):
+        rest = rel[len("bots/trading/log/"):]
+        if "/" in rest:
+            return False
+        if rest == "README.md":
+            return True
+        return rest.endswith(".md") and DATE_RE.fullmatch(rest.removesuffix(".md")) is not None
     if rel.startswith("bots/trading/experiments/"):
         return Path(rel).suffix.lower() in {".md", ".json"}
     if rel.startswith("bots/trading/receipts/"):

@@ -8,12 +8,12 @@ Create these as routines on the matching teammate. Times are America/Chicago. Gr
 | G2 | Red Team | When a PR in agent-lab, agent-lab-skills or agent-lab-vault gets the `publish` or `bot` label (or daily at 17:00, reviewing any such PR without a Red Team comment) | "Review the PR per your brief. One review comment. Never approve." |
 | G3 | Scout | Mondays 8:00 | "Outside view: summarize in your own words what the main political-data outlets covered last week on forecasting, maps and money. Suggest up to 3 Ballot Ledger post ideas that score systems, not parties. File one issue labeled `content-idea`." |
 | G4 | Scout | Daily 10:00 | "Read the unmatched market list at agent-lab `model/unmatched_markets.csv` on the main branch. For each ticker, suggest the most likely race (state, office, district, cycle) with the exchange page URL. File one issue labeled `signal` + `crosswalk`. Suggestions only; the pipeline decides." |
-| G5 | Paper | Nightly 23:30, one run | "Follow teammates/paper.md. Read today's paper log, propose a playbook change, and keep it only when held-back results improve and drawdown is not worse. Commit the playbook, one experiment note, and one receipt to `bot/grok/trading`. If the check fails or the push is rejected, stop. Place no orders." |
+| G5 | Paper | Daily 9:00 | "The paper bot already ran. Copy today's chat scorecard to `bots/trading/log/YYYY-MM-DD.md` on `bot/grok/trading` per teammates/paper.md. Do not change the playbook. The nightly loop is off. If the push fails, leave the scorecard in chat." |
 
 ## Wiring
 
 - GitHub for Scout and Red Team: a fine-grained token limited to the `agent-lab` repo (Issues: read/write, Pull requests: read/write for review comments, Contents: read) plus read access to `agent-lab-skills` and `agent-lab-vault` for context. Store it in Grok Bot's Vault (logins). Branch protection makes approvals from this token irrelevant; still, never ask it to approve.
-- GitHub for Paper: no token while `agent-lab` is public. G5 does not run until the repository is private, the private path ruleset is applied, and a non-admin path push has been rejected. That token is not the Scout token.
+- GitHub for the paper log: a different token, Contents read and write on `agent-lab` only. It is not the Scout token. G5 copies the 9:00 scorecard. It does not start the nightly loop.
 - Labels to create once: `signal`, `crosswalk`, `content-idea`, `maintenance`, `publish`, `bot`, `terms`, `unconfirmed`, `file-to-vault`.
 - Shadow mode (Lab 14): for the first 5 clean runs of each routine, have it post findings in its own chat instead of GitHub, and compare them to primary sources yourself.
 
