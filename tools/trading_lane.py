@@ -6,6 +6,11 @@ It may not place orders. This tool fails closed on a live-order playbook,
 a kept change without held-back evidence, or a secret-shaped value.
 
     python3 tools/trading_lane.py check [--require-playbook] [--against SHA]
+    python3 tools/trading_lane.py audit --base origin/main --tip origin/bot/grok/trading
+
+`check` reads the tree it is pointed at. On a public repository that is an alarm,
+not a lock: the push is already visible. `audit` is meant to run from main's copy
+of this file against the lane tip.
 """
 from __future__ import annotations
 
@@ -14,7 +19,10 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+
+import secret_scan
 
 ROOT = Path(__file__).resolve().parent.parent
 LANE_BRANCH = "bot/grok/trading"
@@ -240,17 +248,19 @@ def check_repo(repo: Path, *, require_playbook: bool = False, against: str | Non
         playbook_bytes = playbook_path.read_bytes()
         doc, load_errors = _load_json(playbook_path)
         errors.extend(load_errors)
-        if doc is not None:
+        if not load_errors:
             errors.extend(validate_playbook(doc))
     elif require_playbook:
         errors.append(f"missing {PLAYBOOK_REL}")
 
-    receipts = sorted((repo / "bots" / "trading" / "receipts").glob("*.json")) if (repo / "bots" / "trading" / "receipts").is_dir() else []
+    receipts_dir = repo / "bots" / "trading" / "receipts"
+    receipts = sorted(receipts_dir.glob("*.json")) if receipts_dir.is_dir() else []
     for path in receipts:
         doc, load_errors = _load_json(path)
         errors.extend(f"{path.name}: {item}" for item in load_errors)
-        if doc is not None:
+        if not load_errors:
             errors.extend(f"{path.name}: {item}" for item in validate_receipt(doc))
+    errors.extend(secret_scan.scan([p for p in (repo / "bots" / "trading").rglob("*") if p.is_file()]) if (repo / "bots" / "trading").is_dir() else [])
 
     if against and against != ZERO_SHA and set(against) != {"0"}:
         try:
@@ -262,21 +272,86 @@ def check_repo(repo: Path, *, require_playbook: bool = False, against: str | Non
         if playbook_changed:
             if not new_receipts:
                 errors.append("playbook changed without a new receipt under bots/trading/receipts/")
-            elif playbook_bytes is not None:
+            else:
                 for rel in new_receipts:
-                    doc, _ = _load_json(repo / rel)
-                    if isinstance(doc, dict):
-                        errors.extend(
-                            f"{rel}: {item}"
-                            for item in validate_receipt(doc, playbook_bytes=playbook_bytes, bind_hash=True)
-                            if "playbook_sha256" in item or "kept change" in item
-                        )
-                        if doc.get("change_kept") is not True:
-                            errors.append(f"{rel}: playbook changed but change_kept is not true")
+                    doc, load_errors = _load_json(repo / rel)
+                    if load_errors or not isinstance(doc, dict):
+                        errors.append(f"{rel}: receipt must be a JSON object")
+                        continue
+                    errors.extend(
+                        f"{rel}: {item}"
+                        for item in validate_receipt(doc, playbook_bytes=playbook_bytes, bind_hash=True)
+                        if "playbook_sha256" in item or "kept change" in item
+                    )
+                    if doc.get("change_kept") is not True:
+                        errors.append(f"{rel}: playbook changed but change_kept is not true")
         for rel in changed:
             if not path_allowed(rel):
                 errors.append(f"path not allowed on the trading lane: {rel}")
     return errors
+
+
+def tree_violations(repo: Path, base: str, tip: str) -> list[str]:
+    """Paths where the lane tip differs from base and a paper push must not.
+
+    A deletion means the lane does not contain that file from base. An add or
+    edit must sit on the playbook allowlist. Merge commits do not get a skip.
+    """
+    proc = subprocess.run(
+        ["git", "diff", "--name-status", "--find-renames", base, tip],
+        cwd=repo, capture_output=True, text=True, check=False,
+    )
+    if proc.returncode != 0:
+        return [proc.stderr.strip() or "git diff failed"]
+    errors: list[str] = []
+    for line in proc.stdout.splitlines():
+        if not line.strip():
+            continue
+        parts = line.split("\t")
+        status = parts[0]
+        if status.startswith(("R", "C")) and len(parts) >= 3:
+            paths = parts[1:]
+        else:
+            paths = [parts[-1].strip().replace("\\", "/")]
+        if status.startswith("D"):
+            errors.append(f"lane does not contain {paths[-1]} from {base}")
+            continue
+        for path in paths:
+            path = path.strip().replace("\\", "/")
+            if path and not path_allowed(path):
+                errors.append(f"path not allowed on the trading lane: {path}")
+    return errors
+
+
+def audit_lane(repo: Path, base: str, tip: str) -> list[str]:
+    """Run main's checker against the lane tip. Does not execute the lane's copy."""
+    errors = tree_violations(repo, base, tip)
+    with tempfile.TemporaryDirectory() as tmp:
+        dest = Path(tmp)
+        archived = subprocess.run(
+            ["git", "archive", tip, "bots/trading"],
+            cwd=repo, capture_output=True, check=False,
+        )
+        if archived.returncode != 0 or not archived.stdout:
+            detail = archived.stderr.decode(errors="replace").strip()
+            return errors + [detail or f"{tip} has no bots/trading tree"]
+        extracted = subprocess.run(
+            ["tar", "-x", "-C", str(dest)],
+            input=archived.stdout, capture_output=True, check=False,
+        )
+        if extracted.returncode != 0:
+            return errors + [extracted.stderr.decode(errors="replace").strip() or "tar failed"]
+        errors.extend(check_repo(dest, require_playbook=True))
+    return errors
+
+
+def _print_errors(errors: list[str]) -> int:
+    if errors:
+        for item in errors:
+            print(item, file=sys.stderr)
+        return 1
+    print("trading lane ok")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -284,8 +359,16 @@ def main(argv: list[str] | None = None) -> int:
     if not args or args[0] in {"-h", "--help"}:
         print(__doc__.strip())
         return 0 if args else 2
+    if args[0] == "audit":
+        if "--base" not in args or "--tip" not in args:
+            print("usage: trading_lane.py audit --base REF --tip REF", file=sys.stderr)
+            return 2
+        base = args[args.index("--base") + 1]
+        tip = args[args.index("--tip") + 1]
+        return _print_errors(audit_lane(ROOT, base, tip))
     if args[0] != "check":
         print("usage: trading_lane.py check [--require-playbook] [--against SHA]", file=sys.stderr)
+        print("       trading_lane.py audit --base REF --tip REF", file=sys.stderr)
         return 2
     against = None
     if "--against" in args:
@@ -294,17 +377,11 @@ def main(argv: list[str] | None = None) -> int:
             print("--against needs a SHA", file=sys.stderr)
             return 2
         against = args[index + 1]
-    errors = check_repo(
+    return _print_errors(check_repo(
         ROOT,
         require_playbook="--require-playbook" in args,
         against=against,
-    )
-    if errors:
-        for item in errors:
-            print(item, file=sys.stderr)
-        return 1
-    print("trading lane ok")
-    return 0
+    ))
 
 
 if __name__ == "__main__":

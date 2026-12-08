@@ -13,7 +13,7 @@ Create these as routines on the matching teammate. Times are America/Chicago. Gr
 ## Wiring
 
 - GitHub for Scout and Red Team: a fine-grained token limited to the `agent-lab` repo (Issues: read/write, Pull requests: read/write for review comments, Contents: read) plus read access to `agent-lab-skills` and `agent-lab-vault` for context. Store it in Grok Bot's Vault (logins). Branch protection makes approvals from this token irrelevant; still, never ask it to approve.
-- GitHub for Paper: a different token. Contents read/write on `agent-lab` only, created by the owner after the trading-lane ruleset is active. It is not this Scout token. G5 does not run until that token exists.
+- GitHub for Paper: no token while `agent-lab` is public. G5 does not run until the repository is private, the private path ruleset is applied, and a non-admin path push has been rejected. That token is not the Scout token.
 - Labels to create once: `signal`, `crosswalk`, `content-idea`, `maintenance`, `publish`, `bot`, `terms`, `unconfirmed`, `file-to-vault`.
 - Shadow mode (Lab 14): for the first 5 clean runs of each routine, have it post findings in its own chat instead of GitHub, and compare them to primary sources yourself.
 
