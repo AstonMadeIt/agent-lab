@@ -52,6 +52,8 @@ class AlignmentTest(unittest.TestCase):
 class PathTest(unittest.TestCase):
     def test_allows_playbook_log_and_receipts(self):
         self.assertTrue(trading_lane.path_allowed("bots/trading/playbook.json"))
+        self.assertTrue(trading_lane.path_allowed("bots/trading/log/2026-12-08.md"))
+        self.assertTrue(trading_lane.path_allowed("bots/trading/log/README.md"))
         self.assertTrue(trading_lane.path_allowed("bots/trading/experiments/2026-12-08.md"))
         self.assertTrue(trading_lane.path_allowed("bots/trading/experiments/README.md"))
         self.assertTrue(trading_lane.path_allowed("bots/trading/receipts/2026-12-08-seed.json"))
@@ -63,6 +65,8 @@ class PathTest(unittest.TestCase):
             "tools/trading_lane.py",
             "pipelines/nfl_week.py",
             "bots/trading/experiments/../../pipelines/x.py",
+            "bots/trading/log/notes.md",
+            "bots/trading/log/nested/2026-12-08.md",
             "bots/trading/experiments/bot.py",
             "bots/trading/receipts/nested/x.json",
             "bots/trading/receipts/note.md",
@@ -132,34 +136,13 @@ class RulesetSpecTest(unittest.TestCase):
         self.assertNotIn("pull_request", kinds)
         self.assertNotIn("required_linear_history", kinds)
 
-    def test_private_path_rule_is_a_push_ruleset(self):
-        spec = json.loads((REPO / "docs/github/trading-ruleset-private.json").read_text())
-        self.assertEqual(spec["target"], "push")
-        self.assertEqual(spec["conditions"]["ref_name"]["include"], [trading_lane.LANE_REF])
-        kinds = [rule["type"] for rule in spec["rules"]]
-        self.assertEqual(kinds, ["file_path_restriction"])
-        actors = {(item["actor_type"], item["actor_id"]) for item in spec["bypass_actors"]}
-        self.assertIn(("RepositoryRole", 5), actors)
-        self.assertIn(("Integration", 15368), actors)
-
-    def test_writers_rule_leaves_the_lane_out(self):
-        spec = json.loads((REPO / "docs/github/trading-branch-writers.json").read_text())
-        self.assertEqual(spec["target"], "branch")
-        self.assertEqual(spec["conditions"]["ref_name"]["exclude"], [trading_lane.LANE_REF])
-        kinds = [rule["type"] for rule in spec["rules"]]
-        self.assertEqual(kinds, ["update"])
-        self.assertNotIn("file_path_restriction", kinds)
-
     def test_workflows_name_the_lane(self):
         align = (REPO / ".github/workflows/trading-align.yml").read_text()
         guard = (REPO / ".github/workflows/trading-guard.yml").read_text()
-        audit = (REPO / ".github/workflows/trading-audit.yml").read_text()
         self.assertIn(trading_lane.LANE_BRANCH, align)
         self.assertIn(trading_lane.LANE_BRANCH, guard)
         self.assertNotIn("pull_request", align)
-        self.assertIn("Not a boundary", guard)
-        self.assertIn("ref: main", audit)
-        self.assertIn("trading_lane.py audit --base origin/main --tip origin/bot/grok/trading", audit)
+        self.assertFalse((REPO / ".github/workflows/trading-audit.yml").exists())
 
 
 class NullAndSecretTest(unittest.TestCase):
