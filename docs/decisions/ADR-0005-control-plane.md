@@ -55,7 +55,10 @@ if it ever drafts political text. R26 (cross-family review) applies to both repo
 
 - Two CI systems, one skill manifest per target, one handoff template, one pause flag.
 - Branch protection and CODEOWNERS are required on **both** repos; HG `main` is currently
-  unprotected and is fixed as part of this ADR.
+  unprotected and is fixed as part of this ADR. HG uses a repository ruleset (`protect-main`) with
+  required check `tests + receipt verification`, PR required and non-fast-forward/deletion blocked;
+  the repository admin role has an explicit bypass so the owner can still land a freeze commit and
+  tag inside the T-10m window. Non-admin identities (bots, app tokens) cannot push or merge.
 - A future merge is not forbidden but requires its own ADR and a provenance migration plan.
 
 ## Acceptance
