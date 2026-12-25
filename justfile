@@ -51,6 +51,35 @@ gateway-call role prompt:
 model-spend:
     python3 tools/model_ledger.py
 
+# ---------------------------------------------------------------- knowledge base + eval
+# [WRITE] build the local KB from this repo only (CI-safe; writes data/kb/*)
+kb-build:
+    python3 tools/kb/build_kb.py --no-siblings
+
+# [WRITE] build the full local KB (this repo + skills + vaults + holiday-gauntlet)
+kb-build-local:
+    python3 tools/kb/build_kb.py
+
+# search the local KB (read-only)
+kb-search query:
+    python3 tools/kb/search.py "{{query}}"
+
+# run the read-only MCP stdio server exposing kb_search (Ctrl-C to stop)
+kb-mcp:
+    python3 tools/kb/mcp_server.py
+
+# verify prompt hashes against prompts/manifest.json (read-only)
+prompts-verify:
+    python3 tools/prompt_registry.py verify
+
+# score the four golden sets against eval/bars.json (read-only)
+eval-check:
+    python3 tools/eval_harness.py check
+
+# [WRITE] score golden sets and write eval/results + eval/receipts
+eval-run:
+    python3 tools/eval_harness.py run
+
 # ---------------------------------------------------------------- crew
 # show crew pause state and latest crew receipts
 crew-status:
