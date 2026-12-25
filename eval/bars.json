@@ -1,0 +1,12 @@
+{
+  "schema": "agent-lab/eval-bars/v1",
+  "set_at": "2026-12-25",
+  "note": "Regression bars set at the first deterministic baseline run, before any prompt edit or GEPA loop. They gate the scorers and detectors; model baselines are not run (no provider credentials).",
+  "prompts_verified": true,
+  "bars": {
+    "retrieval": {"hit@5": 0.95, "mrr": 0.85},
+    "postmortem": {"clean_pass_rate": 1.0, "seeded_detection_rate": 1.0},
+    "diff_review": {"precision": 0.95, "recall": 0.95, "case_pass_rate": 0.95},
+    "triage": {"field_accuracy": 0.95, "case_accuracy": 0.9}
+  }
+}

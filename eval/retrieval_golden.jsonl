@@ -1,0 +1,30 @@
+{"id": "r01", "query": "what must every task have before it is done: tests in CI receipts handoff cross-family review", "relevant_docs": ["agent-lab/AGENTS.md"]}
+{"id": "r02", "query": "rules that are never negotiable machine identities receipts fail closed freezes immutable", "relevant_docs": ["agent-lab/AGENTS.md"]}
+{"id": "r03", "query": "retrieval ladder order lab note newest handoff decisions sources then web", "relevant_docs": ["agent-lab/docs/retrieval-ladder.md"]}
+{"id": "r04", "query": "control plane ADR keep holiday-gauntlet separate share skills vault rules model registry", "relevant_docs": ["agent-lab/docs/decisions/ADR-0005-control-plane.md"]}
+{"id": "r05", "query": "invariant to rule mapping I1 I5 I7 control plane", "relevant_docs": ["agent-lab/docs/decisions/ADR-0005-control-plane.md"]}
+{"id": "r06", "query": "approved model registry api_key_env never a value daily and per-run budget", "relevant_docs": ["agent-lab/docs/ai-stack.md"]}
+{"id": "r07", "query": "local gateway call ledger prompt sha256 token usage cost latency cache hit", "relevant_docs": ["agent-lab/docs/ai-stack.md"]}
+{"id": "r08", "query": "DuckDB knowledge base FTS BM25 HNSW vector index hashed lexical embeddings", "relevant_docs": ["agent-lab/docs/ai-stack.md"]}
+{"id": "r09", "query": "MCP stdio server expose kb_search alias kb.search citable chunks", "relevant_docs": ["agent-lab/docs/ai-stack.md"]}
+{"id": "r10", "query": "owner only actions merge_main publish skill_promote freeze_tag model_change gate_threshold", "relevant_docs": ["agent-lab/docs/ai-stack.md"]}
+{"id": "r11", "query": "prompt registry hashes golden sets deterministic scorers GEPA only after baselines", "relevant_docs": ["agent-lab/docs/ai-stack.md"]}
+{"id": "r12", "query": "source cards terms verified license attribution redistribution unknown treated forbidden", "relevant_docs": ["agent-lab/contracts/sources/README.md"]}
+{"id": "r13", "query": "T3 Code cockpit one thread per task worktree per thread conventions", "relevant_docs": ["agent-lab/t3code/README.md"]}
+{"id": "r14", "query": "Hermes caretaker librarian setup sandbox first off switch bots.paused", "relevant_docs": ["agent-lab/bots/hermes/README.md", "agent-lab/bots/hermes/profiles/caretaker/SOUL.md"]}
+{"id": "r15", "query": "caretaker night shift maintenance jobs lead with finding evidence one next step Telegram", "relevant_docs": ["agent-lab/bots/hermes/profiles/caretaker/SOUL.md"]}
+{"id": "r16", "query": "librarian vault hygiene skill proposals incoming never promote", "relevant_docs": ["agent-lab/bots/hermes/profiles/librarian/SOUL.md"]}
+{"id": "r17", "query": "Grok Scout signal lead confirm from primary source before pipeline acts", "relevant_docs": ["agent-lab/bots/grok/teammates/scout.md"]}
+{"id": "r18", "query": "Grok Bot routines G1 G4 wiring API fallback", "relevant_docs": ["agent-lab/bots/grok/routines.md"]}
+{"id": "r19", "query": "Hermes crew jobs H1 receipt audit H2 morning brief H8 mechanical PR check", "relevant_docs": ["agent-lab/bots/hermes/cron/jobs.md"]}
+{"id": "r20", "query": "reviewer read-only checks every claim PROVEN UNPROVEN FALSE file and line references", "relevant_docs": ["agent-lab/.opencode/agents/reviewer.md"]}
+{"id": "r21", "query": "lab auditor acceptance list verdict PROVEN UNPROVEN FALSE evidence path", "relevant_docs": ["agent-lab/.opencode/agents/lab-auditor.md"]}
+{"id": "r22", "query": "builder never merge never publish skillctl promote deny permissions ask before git push", "relevant_docs": ["agent-lab/.opencode/agents/builder.md"]}
+{"id": "r23", "query": "signal triage command issue lead primary source rehearsal run unconfirmed comment", "relevant_docs": ["agent-lab/.opencode/commands/signal-triage.md"]}
+{"id": "r24", "query": "skill proposal command skillctl new incoming validate branch PR never promote", "relevant_docs": ["agent-lab/.opencode/commands/skill-propose.md"]}
+{"id": "r25", "query": "handoff command end-of-session vault note exact next step tag skill-candidate", "relevant_docs": ["agent-lab/.opencode/commands/handoff.md", "agent-lab/docs/retrieval-ladder.md"]}
+{"id": "r26", "query": "Lab 1 bronze everything to Parquet source adapters", "relevant_docs": ["agent-lab/BUILD_ORDER.md"]}
+{"id": "r27", "query": "Lab 4 freeze period freeze pre-registered forecasts immutable", "relevant_docs": ["agent-lab/BUILD_ORDER.md", "agent-lab/docs/plan-v3.md"]}
+{"id": "r28", "query": "Lab 6 gold catalog one definition one SQL analyst three-line answer", "relevant_docs": ["agent-lab/BUILD_ORDER.md", "agent-lab/docs/plan-v3.md"]}
+{"id": "r29", "query": "Lab 7 forecast bakeoff Brier log loss calibration closing line", "relevant_docs": ["agent-lab/BUILD_ORDER.md", "agent-lab/docs/plan-v3.md"]}
+{"id": "r30", "query": "Lab 11 AWS twin DEA-C01 Glue Athena Lake Formation OpenTofu state", "relevant_docs": ["agent-lab/infra-aws-twin/README.md", "agent-lab/BUILD_ORDER.md"]}

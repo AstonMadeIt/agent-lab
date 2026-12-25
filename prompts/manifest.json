@@ -1,0 +1,144 @@
+{
+  "note": "Baseline prompt set scored by eval/ golden sets before any prompt edit or GEPA loop. Editing a prompt requires bumping its version and hash in the same commit.",
+  "prompts": [
+    {
+      "description": "Deterministic template narrator contract (no model call)",
+      "id": "postmortem-baseline",
+      "path": "prompts/postmortem-v1.md",
+      "role": "postmortem",
+      "sha256": "7640c35444a61f189a0c415e795c5f3139e7a56e69d7d24cb138fb3d9d4a1a33",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Primary builder agent prompt",
+      "id": "builder",
+      "path": ".opencode/agents/builder.md",
+      "role": "builder",
+      "sha256": "8b0bffa1d5fbf428b7611dac464a3873766562d43a60a3753d4d51cbff1511ba",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Cross-family read-only reviewer (R26)",
+      "id": "reviewer",
+      "path": ".opencode/agents/reviewer.md",
+      "role": "reviewer",
+      "sha256": "887c0f3a1ba269cb8efe33b301ab7738e954273286937f36de57b26c63261a7b",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Independent acceptance auditor",
+      "id": "auditor",
+      "path": ".opencode/agents/lab-auditor.md",
+      "role": "auditor",
+      "sha256": "6c082e028378c07e84a6bca05722c284bfab9c6c2bb500405d8aa827d1c4266f",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Signal issue triage command (R27)",
+      "id": "triage",
+      "path": ".opencode/commands/signal-triage.md",
+      "role": "triage",
+      "sha256": "7a17a3f002b69af5c37ee9ccd4bc123030b4c37af32f9956d8d5b7d2e2cd51ab",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "End-of-session handoff command",
+      "id": "handoff",
+      "path": ".opencode/commands/handoff.md",
+      "role": "handoff",
+      "sha256": "37bbd01dca7d3223c6b476d20ca5e54a219251039bf8857b81f01215748b52d0",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Receipt verification command",
+      "id": "receipt-check",
+      "path": ".opencode/commands/receipt-check.md",
+      "role": "auditor",
+      "sha256": "ed47be558fc15ce773257cb3143528de104b771598c33127687337ba2a97b7ce",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Skill proposal into incoming/ (R28)",
+      "id": "skill-propose",
+      "path": ".opencode/commands/skill-propose.md",
+      "role": "skill-drafter",
+      "sha256": "d7726e3d52229c1b78cb31fdf67455533780c9d736bc9519ad02b6c93a4e6867",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Lab selection command",
+      "id": "lab-next",
+      "path": ".opencode/commands/lab-next.md",
+      "role": "builder",
+      "sha256": "307faa61431e86564f2611f1c0508252a850c4a13d02bc0ef0bd251949875e45",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Hermes caretaker profile SOUL",
+      "id": "caretaker",
+      "path": "bots/hermes/profiles/caretaker/SOUL.md",
+      "role": "caretaker",
+      "sha256": "c4edf1cc7a4764aa0634e31207a937a46b38a397a3bb5b2481610ff0430e5cf3",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Hermes librarian profile SOUL",
+      "id": "librarian",
+      "path": "bots/hermes/profiles/librarian/SOUL.md",
+      "role": "librarian",
+      "sha256": "f3f9a93fac0eef3cf0121f5252ac7ba69eca0c939a555f577618dd045cb4c8af",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Grok Bot Scout teammate brief",
+      "id": "scout",
+      "path": "bots/grok/teammates/scout.md",
+      "role": "scout",
+      "sha256": "c14f99a5df3a7b30c657dc28e18d48b3fd1d38c02d20792c0337a84e69821770",
+      "status": "baseline",
+      "version": "v1"
+    },
+    {
+      "description": "Grok Bot Red Team teammate brief",
+      "id": "red-team",
+      "path": "bots/grok/teammates/red-team.md",
+      "role": "reviewer",
+      "sha256": "158e147c6d96951df90d2a69e6f2e7e864044e33749b6d4756519cb364e6f830",
+      "status": "baseline",
+      "version": "v1"
+    }
+  ],
+  "schema": "agent-lab/prompts/v1",
+  "suites": {
+    "diff_review": {
+      "prompt_refs": [
+        "reviewer"
+      ]
+    },
+    "postmortem": {
+      "prompt_refs": [
+        "postmortem-baseline"
+      ]
+    },
+    "retrieval": {
+      "prompt_refs": []
+    },
+    "triage": {
+      "prompt_refs": [
+        "triage"
+      ]
+    }
+  },
+  "updated": "2026-12-25"
+}

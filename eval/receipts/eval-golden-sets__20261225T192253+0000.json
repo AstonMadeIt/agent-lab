@@ -1,0 +1,98 @@
+{
+  "finished_local": "2026-12-25T13:22:53-06:00",
+  "finished_utc": "2026-12-25T19:22:53+00:00",
+  "git_sha": "36242229c2981ddc76ad9fbf2072f1e5d564bdde",
+  "identity": "stratbuild@As-MacBook-Air.local",
+  "inputs": [
+    {
+      "bytes": 4893,
+      "exists": true,
+      "path": "eval/retrieval_golden.jsonl",
+      "rows": 30,
+      "sha256": "c58b008aeeddceca75fc7682e60e005687e5b287261a96e72cc01f53c136e980"
+    },
+    {
+      "bytes": 4647,
+      "exists": true,
+      "path": "eval/postmortem_golden.jsonl",
+      "rows": 6,
+      "sha256": "37c977f9a2e5e7b87bb1e9dd213ba349648c88e25accd027851dcdcaabbd0606"
+    },
+    {
+      "bytes": 3056,
+      "exists": true,
+      "path": "eval/diff_review_golden.jsonl",
+      "rows": 9,
+      "sha256": "994a2f94c930ad9d67342372d3a65ab8b11d6b1bd4815178d1dc773117397e42"
+    },
+    {
+      "bytes": 3042,
+      "exists": true,
+      "path": "eval/triage_golden.jsonl",
+      "rows": 12,
+      "sha256": "85dde9970c60d1c6ae54c75f2ff41055edbeeed2615d29af4b7a08de1c8129f3"
+    },
+    {
+      "bytes": 577,
+      "exists": true,
+      "path": "eval/bars.json",
+      "rows": null,
+      "sha256": "fd01e391d50e0d3f6ba357b3e4999f2563a2db32fa0264dd350d3b7ffccfcefd"
+    },
+    {
+      "bytes": 4523,
+      "exists": true,
+      "path": "prompts/manifest.json",
+      "rows": null,
+      "sha256": "02bccc403e50141a42e9de5ff9a2a4f2d1dbda88d8a94039e45bb1b97336f2ac"
+    }
+  ],
+  "job": "eval-golden-sets",
+  "local_tz": "America/Chicago",
+  "meta": {
+    "gate_failures": "none",
+    "passed": "true",
+    "prompt_versions": "auditor=v1,builder=v1,caretaker=v1,handoff=v1,lab-next=v1,librarian=v1,postmortem-baseline=v1,receipt-check=v1,red-team=v1,reviewer=v1,scout=v1,skill-propose=v1,triage=v1"
+  },
+  "outputs": [
+    {
+      "bytes": 868,
+      "exists": true,
+      "path": "eval/results/retrieval-baseline.json",
+      "rows": null,
+      "sha256": "a7499bb6db3577e93ffa94b26280d020f332a9d155640a39ab7e3c0616e21de1"
+    },
+    {
+      "bytes": 656,
+      "exists": true,
+      "path": "eval/results/postmortem-baseline.json",
+      "rows": null,
+      "sha256": "0d8fa44b25203972cc411e8b22be7dd3178dce4e1fad3373e186afc7a07b51e4"
+    },
+    {
+      "bytes": 569,
+      "exists": true,
+      "path": "eval/results/diff_review-baseline.json",
+      "rows": null,
+      "sha256": "5f4747a4d39321a5a5c3c7241e265c5457a34bd7c9c5f79807a25ca8ef8227ae"
+    },
+    {
+      "bytes": 620,
+      "exists": true,
+      "path": "eval/results/triage-baseline.json",
+      "rows": null,
+      "sha256": "3b003d29ab197ed478cd57e0bfb7234e16323ec00813079e97080dfceb0a80e7"
+    },
+    {
+      "bytes": 3251,
+      "exists": true,
+      "path": "eval/results/report.json",
+      "rows": null,
+      "sha256": "c97de68cebfa943bdb376c401910953894813807c107aae979ba35beb22894aa"
+    }
+  ],
+  "rehearsal": false,
+  "schema": "agent-lab.receipt/v1",
+  "started_utc": null,
+  "status": "ok"
+}

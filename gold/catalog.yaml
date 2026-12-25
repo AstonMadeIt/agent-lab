@@ -8,22 +8,26 @@ metrics:
     grain: forecaster × race_set × horizon
     definition: mean squared error of the forecast probability against the binary outcome
     owner: owner
+    realization: holiday-gauntlet tagged-only scorer (scores/summary.json, scores/settlements.jsonl)
     sql: gold/sql/forecast_brier.sql   # Lab 6
   - id: forecast.log_loss
     ledger: [forecast, gridiron]
     grain: forecaster × race_set × horizon
     definition: mean log loss; probabilities clipped to [1e-6, 1 - 1e-6]
     owner: owner
+    realization: holiday-gauntlet tagged-only scorer (scores/summary.json, scores/settlements.jsonl)
   - id: forecast.calibration_bin
     ledger: [forecast, gridiron]
     grain: forecaster × probability decile
     definition: observed frequency of the forecast outcome within each probability decile, with n
     owner: owner
+    realization: holiday-gauntlet tagged-only scorer (scores/summary.json, scores/settlements.jsonl)
   - id: forecast.directional_accuracy
     ledger: [forecast]
     grain: forecaster × race_set × horizon
     definition: share of races where the side with probability > 0.5 won (ties excluded and counted)
     owner: owner
+    realization: holiday-gauntlet tagged-only scorer (scores/summary.json, scores/settlements.jsonl)
   - id: poll.signed_error
     ledger: [forecast]
     grain: race × average source × cycle
@@ -74,3 +78,4 @@ metrics:
     grain: model × game set
     definition: model Brier minus closing-line implied Brier on the same games (negative = model better)
     owner: owner
+    realization: holiday-gauntlet tagged-only scorer (scores/summary.json, scores/settlements.jsonl)

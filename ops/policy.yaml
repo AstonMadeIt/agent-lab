@@ -1,0 +1,49 @@
+# Role policy enforced in code by tools/gateway.py (not by prompt text).
+# A role may only call models in its allowed tiers; budgets are hard stops; write scopes are the
+# only places an agent's output may land. Owner-only actions stay owner-only (R25).
+schema: agent-lab/policy/v1
+updated: 2026-12-25
+owner_only: [merge_main, publish, skill_promote, freeze_tag, model_change, gate_threshold]
+roles:
+  builder:
+    description: Builds labs from BUILD_ORDER.md on a branch; opens PRs; never merges.
+    tiers: [frontier]
+    daily_budget_usd: 2.00
+    run_budget_usd: 0.50
+    can_write: [branch_only, docs, tests, tools, ops, prompts]
+    cannot_write: [freeze, scores, main, publish, skills_canonical]
+  reviewer:
+    description: Cross-family read-only review (R26); findings only.
+    tiers: [frontier]
+    daily_budget_usd: 1.00
+    run_budget_usd: 0.25
+    can_write: [vault_inbox, issues, pull_request_comments]
+    cannot_write: [any_code, main, scores, freeze]
+  postmortem:
+    description: Drafts postmortems and briefs from deterministic receipts only.
+    tiers: [cheap, frontier]
+    daily_budget_usd: 0.50
+    run_budget_usd: 0.10
+    can_write: [vault_inbox, publish_drafts]
+    cannot_write: [scores, freeze, dashboard_metrics, main]
+  triage:
+    description: Classifies leads and extracts fields; never promotes a lead to fact (R27).
+    tiers: [cheap]
+    daily_budget_usd: 0.25
+    run_budget_usd: 0.05
+    can_write: [vault_inbox, issues]
+    cannot_write: [scores, freeze, main]
+  librarian:
+    description: Summarises vault notes into the inbox; never edits canonical notes.
+    tiers: [cheap]
+    daily_budget_usd: 0.25
+    run_budget_usd: 0.05
+    can_write: [vault_inbox]
+    cannot_write: [scores, freeze, main, skills_canonical]
+  skill-drafter:
+    description: Drafts skill proposals into incoming/ for the owner to promote (R28).
+    tiers: [cheap]
+    daily_budget_usd: 0.25
+    run_budget_usd: 0.05
+    can_write: [skills_incoming, vault_inbox]
+    cannot_write: [skills_canonical, main, scores, freeze]

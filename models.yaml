@@ -1,0 +1,69 @@
+# Approved model registry — the single place model IDs, tiers, prices and fallbacks live.
+# Secrets are environment variable NAMES, never values (R1). Prices are operator-set estimates in
+# USD per million tokens until confirmed against the provider's pricing page; token counts in the
+# call ledger are exact either way.
+schema: agent-lab/models/v1
+updated: 2026-12-25
+defaults:
+  max_output_tokens: 1200
+  temperature: 0
+  timeout_seconds: 60
+  max_retries: 1
+  retry_backoff_seconds: 2
+  ledger: data/agent/model_calls.jsonl
+  cache_dir: data/agent/cache
+  daily_budget_usd: 3.00
+providers:
+  fireworks:
+    kind: openai-compatible
+    base_url: https://api.fireworks.ai/inference/v1
+    api_key_env: FIREWORKS_API_KEY
+  openai:
+    kind: openai-compatible
+    base_url: https://api.openai.com/v1
+    api_key_env: OPENAI_API_KEY
+  xai:
+    kind: openai-compatible
+    base_url: https://api.x.ai/v1
+    api_key_env: XAI_API_KEY
+models:
+  - id: fireworks-deepseek-flash
+    provider: fireworks
+    model_id: accounts/fireworks/models/deepseek-v4p1-flash-1214
+    tier: cheap
+    price_per_mtok_in: 0.20
+    price_per_mtok_out: 0.80
+    max_output_tokens: 1500
+    context_tokens: 128000
+    roles: [triage, postmortem, librarian, skill-drafter]
+    fallbacks: [openai-mini]
+  - id: openai-mini
+    provider: openai
+    model_id: gpt-4.1-mini
+    tier: cheap
+    price_per_mtok_in: 0.40
+    price_per_mtok_out: 1.60
+    max_output_tokens: 1500
+    context_tokens: 128000
+    roles: [triage, postmortem, librarian, skill-drafter]
+    fallbacks: [fireworks-deepseek-flash]
+  - id: openai-reviewer
+    provider: openai
+    model_id: gpt-4.1
+    tier: frontier
+    price_per_mtok_in: 2.00
+    price_per_mtok_out: 8.00
+    max_output_tokens: 1500
+    context_tokens: 128000
+    roles: [reviewer, builder, postmortem]
+    fallbacks: [fireworks-deepseek-flash]
+  - id: xai-reviewer
+    provider: xai
+    model_id: grok-4
+    tier: frontier
+    price_per_mtok_in: 3.00
+    price_per_mtok_out: 15.00
+    max_output_tokens: 1500
+    context_tokens: 128000
+    roles: [reviewer]
+    fallbacks: [openai-reviewer]
