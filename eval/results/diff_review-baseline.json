@@ -1,0 +1,23 @@
+{
+  "bars": {
+    "case_pass_rate": 0.95,
+    "precision": 0.95,
+    "recall": 0.95
+  },
+  "baseline": "deterministic (tools/baselines.py); model baselines not run (no provider credentials)",
+  "generated_utc": "2026-12-25T19:22:53Z",
+  "git_sha": "36242229c2981ddc76ad9fbf2072f1e5d564bdde",
+  "metrics": {
+    "case_pass_rate": 1.0,
+    "f1": 1.0,
+    "failures": [],
+    "false_negatives": 0,
+    "false_positives": 0,
+    "n": 9,
+    "precision": 1.0,
+    "recall": 1.0,
+    "true_positives": 9
+  },
+  "schema": "agent-lab/eval-suite/v1",
+  "suite": "diff_review"
+}

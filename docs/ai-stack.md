@@ -51,3 +51,5 @@ products. The AWS twin stays a port target (Lab 11).
   skill validation. Prompt versions live under `prompts/` with hashes. GEPA is only allowed on
   narration, triage and review prompts after baselines exist, never on probabilities, scores, CIs
   or gate thresholds.
+
+First baseline (2026-12-25, deterministic baselines; model baselines not run without credentials): `retrieval` hit@5 1.00 / MRR 0.944 on 30 queries, `postmortem` clean 1.00 / seeded controls 1.00 on 6 rows, `diff_review` precision/recall 1.00 on 9 diffs, `triage` field/case accuracy 1.00 on 12 leads. Bars and the write-once receipt live in `eval/bars.json`, `eval/results/` and `eval/receipts/`.

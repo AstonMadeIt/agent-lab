@@ -1,0 +1,33 @@
+{
+  "bars": {
+    "hit@5": 0.95,
+    "mrr": 0.85
+  },
+  "baseline": "deterministic (tools/baselines.py); model baselines not run (no provider credentials)",
+  "generated_utc": "2026-12-25T19:22:53Z",
+  "git_sha": "36242229c2981ddc76ad9fbf2072f1e5d564bdde",
+  "metrics": {
+    "hit@1": 0.8667,
+    "hit@5": 1.0,
+    "kb": {
+      "built_at_utc": "2026-12-25T19:22:53.406530Z",
+      "chunks": 190,
+      "dim": 256,
+      "docs": 41,
+      "embedder": "hashed-lexical-sha256-v1",
+      "roots": [
+        {
+          "label": "agent-lab",
+          "path": "/Users/stratbuild/agent-lab-ops"
+        }
+      ],
+      "schema": "agent-lab/kb-manifest/v1",
+      "source_sha256": "e2f22584bf539d3299859620772780cd93872c997c319934bb16b68ae5faeedb"
+    },
+    "misses": [],
+    "mrr": 0.9278,
+    "n": 30
+  },
+  "schema": "agent-lab/eval-suite/v1",
+  "suite": "retrieval"
+}
