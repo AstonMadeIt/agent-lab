@@ -21,6 +21,8 @@ Budget breaches and missing credentials are failures with a ledger record, not q
 from __future__ import annotations
 
 import argparse
+import contextlib
+import fcntl
 import hashlib
 import json
 import math
@@ -54,6 +56,77 @@ class MissingCredential(RuntimeError):
 
 class BudgetExceeded(RuntimeError):
     """A hard budget stop was hit; no provider call was made for this record."""
+
+
+class LockTimeout(RuntimeError):
+    """Another gateway call held the ledger lock past the timeout (fail closed)."""
+
+
+class WriteDenied(PermissionError):
+    """The role is not allowed to write the requested target (policy can_write/cannot_write)."""
+
+
+# Policy write tokens grouped by how a write target maps onto them. A role may write a target only
+# when the mapped token is in its can_write list and neither it nor a listed blocker is forbidden.
+WRITE_TOKEN_BY_PREFIX: tuple[tuple[str, str], ...] = (
+    ("freeze/", "freeze"),
+    ("scores/", "scores"),
+    ("gold/", "dashboard_metrics"),
+    ("site/data/", "dashboard_metrics"),
+    ("skills/", "skills_canonical"),
+    ("incoming/", "skills_incoming"),
+    ("docs/", "docs"),
+    ("tests/", "tests"),
+    ("tools/", "tools"),
+    ("ops/", "ops"),
+    ("prompts/", "prompts"),
+    ("vault/inbox", "vault_inbox"),
+    ("vault/", "vault_canonical"),
+)
+ACTION_TOKENS = frozenset({"branch_only", "issues", "pull_request_comments", "publish_drafts", "vault_inbox",
+                           "skills_incoming", "merge_main", "publish", "skill_promote", "freeze_tag",
+                           "model_change", "gate_threshold"})
+CODE_TOKENS = frozenset({"branch_only", "docs", "tests", "tools", "ops", "prompts", "freeze", "scores",
+                         "dashboard_metrics", "skills_canonical", "vault_canonical", "any_code"})
+
+
+def map_write_target(target: str) -> str:
+    """Map a repo path or action name to a policy write token. Unknown paths map to 'unclassified'."""
+    text = str(target).strip().replace("\\", "/").lstrip("./")
+    if text in ACTION_TOKENS:
+        return text
+    first = text.split("/", 1)[0]
+    if first in ACTION_TOKENS:
+        return first
+    for prefix, token in WRITE_TOKEN_BY_PREFIX:
+        if text == prefix.rstrip("/") or text.startswith(prefix):
+            return token
+    if text in ("main", "refs/heads/main"):
+        return "main"
+    return "unclassified"
+
+
+def write_decision(policy: dict[str, Any], role: str, target: str) -> tuple[bool, str, str]:
+    """Return (allowed, token, reason). Owner-only targets are never writable by any role."""
+    roles = policy.get("roles") or {}
+    if role not in roles:
+        raise ConfigError(f"unknown role: {role}")
+    cfg = roles[role]
+    token = map_write_target(target)
+    owner_only = set(policy.get("owner_only") or [])
+    if token in owner_only:
+        return False, token, f"target {target} is owner-only ({token})"
+    allowed_tokens = set(cfg.get("can_write") or [])
+    denied_tokens = set(cfg.get("cannot_write") or [])
+    if token == "main" or "main" in denied_tokens and token in ("branch_only", "main"):
+        return False, token, f"role {role} may never write main"
+    if "any_code" in denied_tokens and token in CODE_TOKENS:
+        return False, token, f"role {role} cannot write code ({token})"
+    if token in denied_tokens:
+        return False, token, f"role {role} cannot write {token}"
+    if token not in allowed_tokens:
+        return False, token, f"role {role} has no write scope for {token} ({target})"
+    return True, token, "allowed"
 
 
 def load_models(path: Path) -> dict[str, Any]:
@@ -138,6 +211,10 @@ def token_estimate(text: str) -> int:
     return max(1, math.ceil(len(text or "") / 4))
 
 
+def seclamp(seconds: float) -> float:
+    return max(0.0, seconds)
+
+
 def compute_cost(usage: dict[str, int], model_cfg: dict[str, Any]) -> float:
     return round(
         usage.get("input_tokens", 0) / 1_000_000 * float(model_cfg.get("price_per_mtok_in", 0))
@@ -217,7 +294,9 @@ class Ledger:
               run_id: str | None = None) -> float:
         total = 0.0
         for row in self.records():
-            if row.get("status") != "ok":
+            # Failed attempts that may have been billed (status=error) count the conservative estimate;
+            # only budget_exceeded / cached rows are free.
+            if row.get("status") not in ("ok", "error"):
                 continue
             if day and not str(row.get("created_utc", "")).startswith(day):
                 continue
@@ -237,7 +316,8 @@ class Gateway:
                  transport: Transport | None = None, env: dict[str, str] | None = None,
                  ledger_path: Path | None = None, cache_dir: Path | None = None,
                  sleep_fn: Callable[[float], None] = time.sleep,
-                 now_fn: Callable[[], datetime] = lambda: datetime.now(UTC)):
+                 now_fn: Callable[[], datetime] = lambda: datetime.now(UTC),
+                 lock_timeout_seconds: float | None = None):
         self.models_path = models_path or REPO / "models.yaml"
         self.policy_path = policy_path or REPO / "ops" / "policy.yaml"
         self.models = load_models(self.models_path)
@@ -253,6 +333,38 @@ class Gateway:
         self.cache_dir = cache_dir or REPO / str(self.defaults.get("cache_dir", "data/agent/cache"))
         self.sleep = sleep_fn
         self.now_fn = now_fn
+        self.lock_timeout_seconds = float(lock_timeout_seconds if lock_timeout_seconds is not None
+                                          else self.defaults.get("lock_timeout_seconds", 120))
+
+    @contextlib.contextmanager
+    def _ledger_lock(self):
+        """Exclusive cross-process lock so concurrent calls cannot both pass the budget check."""
+        lock_path = self.ledger.path.with_name(self.ledger.path.name + ".lock")
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        fh = lock_path.open("a+", encoding="utf-8")
+        deadline = time.monotonic() + seclamp(self.lock_timeout_seconds)
+        try:
+            while True:
+                try:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise LockTimeout(f"ledger lock busy longer than {self.lock_timeout_seconds:.1f}s: {lock_path}") from None
+                    time.sleep(0.05)
+            yield
+        finally:
+            try:
+                fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            finally:
+                fh.close()
+
+    def authorize_write(self, role: str, target: str) -> str:
+        """Raise WriteDenied unless the role's policy allows writing ``target``; return the token."""
+        allowed, token, reason = write_decision(self.policy, role, target)
+        if not allowed:
+            raise WriteDenied(reason)
+        return token
 
     def candidates(self, role: str, model: str | None) -> list[dict[str, Any]]:
         if role not in self.roles:
@@ -292,7 +404,15 @@ class Gateway:
                        run_id: str, run_budget_usd: float | None, day: str) -> None:
         role_budget = float(self.roles[role]["daily_budget_usd"])
         global_budget = float(self.defaults.get("daily_budget_usd", 0))
-        run_budget = float(self.roles[role]["run_budget_usd"] if run_budget_usd is None else run_budget_usd)
+        configured_run_budget = float(self.roles[role]["run_budget_usd"])
+        if run_budget_usd is not None:
+            if run_budget_usd <= 0:
+                raise ConfigError("run_budget_usd must be > 0")
+            if run_budget_usd > configured_run_budget:
+                raise ConfigError(
+                    f"run_budget_usd {run_budget_usd:.4f} exceeds role {role} configured run_budget_usd "
+                    f"{configured_run_budget:.4f}; a caller cannot raise its own cap")
+        run_budget = configured_run_budget
         role_spent = self.ledger.spend(day=day, role=role)
         if role_spent + estimate_usd > role_budget:
             raise BudgetExceeded(f"role {role} daily budget {role_budget:.2f} exhausted (spent {role_spent:.4f}, "
@@ -309,10 +429,24 @@ class Gateway:
     def complete(self, role: str, prompt: str, *, model: str | None = None, run_id: str | None = None,
                  run_budget_usd: float | None = None, temperature: float | None = None,
                  max_output_tokens: int | None = None, prompt_version: str | None = None,
-                 system: str | None = None) -> dict[str, Any]:
+                 system: str | None = None, write_targets: list[str] | None = None) -> dict[str, Any]:
         if not prompt or not prompt.strip():
             raise ConfigError("prompt must be non-empty")
         candidates = self.candidates(role, model)
+        if run_budget_usd is not None and run_budget_usd > float(self.roles[role]["run_budget_usd"]):
+            raise ConfigError("run_budget_usd exceeds the role configured cap")
+        for target in write_targets or []:
+            self.authorize_write(role, target)
+        with self._ledger_lock():
+            return self._complete_locked(role, prompt, candidates, model=model, run_id=run_id,
+                                         run_budget_usd=run_budget_usd, temperature=temperature,
+                                         max_output_tokens=max_output_tokens, prompt_version=prompt_version,
+                                         system=system)
+
+    def _complete_locked(self, role: str, prompt: str, candidates: list[dict[str, Any]], *,
+                         model: str | None, run_id: str | None, run_budget_usd: float | None,
+                         temperature: float | None, max_output_tokens: int | None,
+                         prompt_version: str | None, system: str | None) -> dict[str, Any]:
         run_id = run_id or f"run-{uuid.uuid4().hex[:12]}"
         temp = float(self.defaults.get("temperature", 0) if temperature is None else temperature)
         prompt_sha = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
@@ -372,8 +506,10 @@ class Gateway:
                 except (ProviderError, MissingCredential) as exc:
                     latency = round((time.monotonic() - started) * 1000, 1)
                     errors.append(str(exc))
+                    # A failed attempt may still be billed; count the conservative pre-call estimate so
+                    # error paths cannot be used to spend past the budget.
                     self._record(**base, status="error", usage={"input_tokens": 0, "output_tokens": 0},
-                                 cost_usd=0.0, cache_hit=False, latency_ms=latency, error=str(exc))
+                                 cost_usd=estimate, cache_hit=False, latency_ms=latency, error=str(exc))
                     if isinstance(exc, MissingCredential):
                         break
                     if attempt < max_attempts:
@@ -413,12 +549,13 @@ def main(argv: list[str] | None = None) -> int:
     call.add_argument("--max-output-tokens", type=int)
     call.add_argument("--prompt-version")
     call.add_argument("--system")
-    call.add_argument("--ledger", type=Path)
-    call.add_argument("--cache-dir", type=Path)
+    call.add_argument("--write-target", action="append", default=[],
+                      help="target path/action the output will be written to; checked against policy can_write")
     args = parser.parse_args(argv)
     try:
-        gateway = Gateway(args.models, args.policy, ledger_path=getattr(args, "ledger", None),
-                          cache_dir=getattr(args, "cache_dir", None))
+        # The CLI never accepts a ledger/cache path override: budgets must be checked against the
+        # configured ledger (models.yaml defaults.ledger), never a fresh empty one.
+        gateway = Gateway(args.models, args.policy)
         if args.cmd == "validate":
             print(json.dumps({"ok": True, **validate_registry(gateway.models, gateway.policy)},
                              indent=2, sort_keys=True))
@@ -427,10 +564,10 @@ def main(argv: list[str] | None = None) -> int:
         result = gateway.complete(
             args.role, prompt, model=args.model, run_id=args.run_id, run_budget_usd=args.run_budget_usd,
             temperature=args.temperature, max_output_tokens=args.max_output_tokens,
-            prompt_version=args.prompt_version, system=args.system)
+            prompt_version=args.prompt_version, system=args.system, write_targets=args.write_target)
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0
-    except (ConfigError, BudgetExceeded, ProviderError, OSError) as exc:
+    except (ConfigError, BudgetExceeded, ProviderError, LockTimeout, WriteDenied, OSError) as exc:
         print(f"gateway error: {exc}", file=sys.stderr)
         return 1
 

@@ -40,7 +40,13 @@ products. The AWS twin stays a port target (Lab 11).
 ## Domain 4 — cost, performance, observability
 
 - Call ledger columns: usage, cost_usd, latency_ms, cache_hit, status, error. Budgets refuse calls
-  before they happen and record `budget_exceeded` in the ledger. Exact-result cache applies to
+  before they happen and record `budget_exceeded` in the ledger. A caller cannot raise its own run
+  cap with `--run-budget-usd` (values above the role cap are rejected), the CLI has no ledger/cache
+  path override (an empty ledger cannot bypass spend), failed provider attempts count their
+  conservative pre-call estimate against budgets, an exclusive file lock serializes concurrent
+  calls across processes, and `complete(..., write_targets=[...])` / `authorize_write(role, target)`
+  enforce policy `can_write`/`cannot_write` and `owner_only` targets before any provider call.
+  Exact-result cache applies to
   temperature 0 calls. Tiering sends triage/librarian/postmortem drafts to cheap models and review
   to frontier models.
 

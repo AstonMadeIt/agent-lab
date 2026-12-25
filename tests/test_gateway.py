@@ -1,6 +1,7 @@
 """Tests for the local model gateway, budgets, ledger and registry (stdlib + pyyaml + duckdb)."""
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import subprocess
@@ -46,11 +47,13 @@ def write_configs(d: Path, *, daily_budget: float = 5.0, role_budget: float = 2.
         "owner_only": ["merge_main"],
         "roles": {
             "triage": {"tiers": ["cheap"], "daily_budget_usd": role_budget, "run_budget_usd": run_budget,
-                       "can_write": ["vault_inbox"]},
+                       "can_write": ["vault_inbox"], "cannot_write": ["scores", "freeze", "main"]},
             "reviewer": {"tiers": ["cheap", "frontier"], "daily_budget_usd": role_budget,
-                         "run_budget_usd": run_budget, "can_write": ["issues"]},
+                         "run_budget_usd": run_budget, "can_write": ["issues", "pull_request_comments"],
+                         "cannot_write": ["any_code", "main", "scores", "freeze"]},
             "builder": {"tiers": ["frontier"], "daily_budget_usd": role_budget, "run_budget_usd": run_budget,
-                        "can_write": ["branch_only"]},
+                        "can_write": ["branch_only", "docs", "tests", "tools", "ops", "prompts"],
+                        "cannot_write": ["freeze", "scores", "main", "publish", "skills_canonical"]},
         },
     }
     mp, pp = d / "models.yaml", d / "policy.yaml"
@@ -212,8 +215,85 @@ class GatewayTest(unittest.TestCase):
             self.assertEqual(rep["totals"]["calls"], 3)
             self.assertEqual(rep["totals"]["ok_calls"], 1)
             self.assertEqual(rep["totals"]["errors"], 2)
-            self.assertAlmostEqual(rep["totals"]["spend_usd"], round(100 / 1e6 * 0.40 + 50 / 1e6 * 1.60, 8))
+            ok_cost = round(100 / 1e6 * 0.40 + 50 / 1e6 * 1.60, 8)
+            err_est = gateway.compute_cost({"input_tokens": gateway.token_estimate("hello"), "output_tokens": 100},
+                                           {"price_per_mtok_in": 0.20, "price_per_mtok_out": 0.80})
+            self.assertAlmostEqual(rep["totals"]["spend_usd"], round(ok_cost + 2 * err_est, 8))
             self.assertEqual(rep["by_day_role"][0]["day"], "2026-12-25")
+
+    def test_run_budget_override_cannot_raise_the_role_cap(self):
+        with tempfile.TemporaryDirectory() as d:
+            transport = FakeTransport()
+            gw = self.make(Path(d), transport, role_budget=10.0, run_budget=0.001)
+            with self.assertRaises(gateway.ConfigError) as ctx:
+                gw.complete("triage", "hello", run_id="run-cap", run_budget_usd=5.0)
+            self.assertIn("exceeds", str(ctx.exception))
+            self.assertEqual(transport.calls, [])
+            with self.assertRaises(gateway.ConfigError):
+                gw.complete("triage", "hello", run_budget_usd=0.0)
+
+    def test_failed_calls_count_their_estimate_against_budget(self):
+        with tempfile.TemporaryDirectory() as d:
+            transport = FakeTransport()
+            gw = self.make(Path(d), transport, env={}, role_budget=0.00030, run_budget=1.0)
+            with self.assertRaises(gateway.ProviderError):
+                gw.complete("triage", "hello", run_id="run-err")
+            day = NOW.date().isoformat()
+            spent = gw.ledger.spend(day=day, role="triage")
+            self.assertGreater(spent, 0.0)
+            rows = gw.ledger.records()
+            self.assertTrue(all(r["status"] == "error" and r["cost_usd"] > 0 for r in rows))
+            # Repeated failures cannot run the budget forever: once the estimates add up, calls stop.
+            with self.assertRaises(gateway.BudgetExceeded):
+                for _ in range(20):
+                    gw.complete("triage", "hello", run_id="run-loop")
+            self.assertEqual(transport.calls, [])
+
+    def test_concurrent_calls_are_serialized_by_the_ledger_lock(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            transport = FakeTransport()
+            gw = self.make(d, transport, role_budget=10.0, run_budget=1.0)
+            gw.lock_timeout_seconds = 0.1
+            lock_path = d / "calls.jsonl.lock"
+            lock_path.parent.mkdir(parents=True, exist_ok=True)
+            with lock_path.open("a+") as held:
+                fcntl.flock(held.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                with self.assertRaises(gateway.LockTimeout):
+                    gw.complete("triage", "blocked")
+                self.assertEqual(transport.calls, [])
+            # Releasing the lock lets the next call run and the lock is released afterwards.
+            self.assertEqual(gw.complete("triage", "first")["model"], "cheap-a")
+            self.assertEqual(gw.complete("triage", "second")["model"], "cheap-a")
+
+    def test_can_write_policy_is_enforced_on_targets_and_complete(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            transport = FakeTransport()
+            gw = self.make(d, transport)
+            self.assertEqual(gw.authorize_write("builder", "docs/note.md"), "docs")
+            self.assertEqual(gw.authorize_write("builder", "ops/tool.py"), "ops")
+            for role, target in [
+                ("builder", "freeze/g.json"),
+                ("builder", "scores/results.csv"),
+                ("builder", "skills/canonical/SKILL.md"),
+                ("builder", "site/data/dashboard.json"),
+                ("builder", "unknown/dir/file.txt"),
+                ("triage", "tools/gateway.py"),
+                ("triage", "incoming/proposal/SKILL.md"),
+                ("reviewer", "tools/gateway.py"),
+                ("reviewer", "main"),
+                ("builder", "merge_main"),
+            ]:
+                with self.assertRaises(gateway.WriteDenied, msg=f"{role} -> {target}"):
+                    gw.authorize_write(role, target)
+            self.assertEqual(gw.authorize_write("triage", "vault_inbox/note.md"), "vault_inbox")
+            self.assertEqual(gw.authorize_write("reviewer", "issues"), "issues")
+            with self.assertRaises(gateway.WriteDenied):
+                gw.complete("builder", "draft", write_targets=["docs/ok.md", "freeze/bad.json"])
+            self.assertEqual(transport.calls, [], "denied write scope must fail before any provider call")
+            gw.complete("builder", "draft", write_targets=["docs/ok.md"])
+            self.assertEqual(len(transport.calls), 1)
 
     def test_cli_validate_and_missing_key_exit_codes(self):
         validate = subprocess.run([sys.executable, str(REPO / "tools" / "gateway.py"), "validate"],
@@ -221,16 +301,29 @@ class GatewayTest(unittest.TestCase):
         self.assertEqual(validate.returncode, 0, validate.stderr)
         self.assertIn('"ok": true', validate.stdout)
         with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            mp, pp = write_configs(d)
+            models = yaml.safe_load(mp.read_text(encoding="utf-8"))
+            models["defaults"]["ledger"] = str(d / "calls.jsonl")
+            models["defaults"]["cache_dir"] = str(d / "cache")
+            mp.write_text(yaml.safe_dump(models), encoding="utf-8")
             env = {k: v for k, v in os.environ.items()
                    if k not in ("FIREWORKS_API_KEY", "OPENAI_API_KEY", "XAI_API_KEY")}
-            call = subprocess.run([sys.executable, str(REPO / "tools" / "gateway.py"), "call", "--role", "triage",
-                                   "--prompt", "hi", "--ledger", str(Path(d) / "calls.jsonl"),
-                                   "--cache-dir", str(Path(d) / "cache")],
+            call = subprocess.run([sys.executable, str(REPO / "tools" / "gateway.py"),
+                                   "--models", str(mp), "--policy", str(pp),
+                                   "call", "--role", "triage", "--prompt", "hi"],
                                   capture_output=True, text=True, env=env)
             self.assertEqual(call.returncode, 1)
             self.assertIn("missing credential env var", call.stderr)
-            rows = [json.loads(line) for line in (Path(d) / "calls.jsonl").read_text().splitlines()]
+            rows = [json.loads(line) for line in (d / "calls.jsonl").read_text().splitlines()]
             self.assertTrue(rows and all(r["status"] == "error" for r in rows))
+            # The CLI refuses a ledger path override (it could point at an empty ledger).
+            override = subprocess.run([sys.executable, str(REPO / "tools" / "gateway.py"), "call", "--role",
+                                       "triage", "--prompt", "hi", "--ledger", str(d / "fresh.jsonl")],
+                                      capture_output=True, text=True, env=env)
+            self.assertNotEqual(override.returncode, 0)
+            self.assertNotIn("fresh", override.stdout)
+            self.assertFalse((d / "fresh.jsonl").exists())
 
 
 if __name__ == "__main__":
