@@ -38,6 +38,19 @@ receipt-verify file:
 # weekly: tests, lint, skills drift
 friday: test lint skills
 
+# ---------------------------------------------------------------- gateway (model registry + call ledger)
+# validate the model registry and role policy (read-only)
+gateway-validate:
+    python3 tools/gateway.py validate
+
+# [WRITE] make one policy-checked model call (writes the call ledger and cache)
+gateway-call role prompt:
+    python3 tools/gateway.py call --role {{role}} --prompt {{prompt}}
+
+# [WRITE] ingest the call ledger into DuckDB and print spend (writes data/agent/*.duckdb)
+model-spend:
+    python3 tools/model_ledger.py
+
 # ---------------------------------------------------------------- crew
 # show crew pause state and latest crew receipts
 crew-status:
