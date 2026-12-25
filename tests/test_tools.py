@@ -188,3 +188,30 @@ class SourceCardsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ControlPlaneTest(unittest.TestCase):
+    """Step 1 of the 2026-12-25 plan: HG stays separate, one control plane (ADR-0005)."""
+
+    def test_plan_names_holiday_gauntlet_as_sports_track(self):
+        plan = (REPO / "docs" / "plan-v3.md").read_text()
+        self.assertIn("holiday-gauntlet", plan)
+        self.assertIn("ADR-0005-control-plane", plan)
+
+    def test_control_plane_adr_maps_every_invariant_to_rules(self):
+        adr = (REPO / "docs" / "decisions" / "ADR-0005-control-plane.md").read_text()
+        for inv in range(1, 8):
+            self.assertIn(f"| I{inv} ", adr)
+        self.assertIn("R26", adr)
+
+    def test_catalog_has_one_definition_per_metric_and_names_sports_realization(self):
+        import re
+        catalog = (REPO / "gold" / "catalog.yaml").read_text()
+        ids = re.findall(r"^  - id: (\S+)", catalog, re.M)
+        self.assertEqual(len(ids), len(set(ids)), "duplicate metric id in gold/catalog.yaml")
+        blocks = {m.group(1): m.group(0) for m in re.finditer(
+            r"^  - id: (\S+)\n(?:    .*\n?)*", catalog, re.M)}
+        for mid in ("forecast.brier", "forecast.log_loss", "forecast.calibration_bin",
+                    "forecast.directional_accuracy", "nfl.brier_vs_close"):
+            self.assertIn("holiday-gauntlet", blocks[mid], f"{mid} must name its HG realization")
+            self.assertEqual(blocks[mid].count("definition:"), 1, f"{mid} must have one definition")
